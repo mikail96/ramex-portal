@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "orders":         { ".read": true, ".write": true },
+    "customProducts": { ".read": true, ".write": true },
+    "hiddenProducts": { ".read": true, ".write": true },
+    "users":          { ".read": true, ".write": true },
+    "alerts":         { ".read": true, ".write": true },
+    "fcmTokens":      { ".read": true, ".write": true }
+  }
+}

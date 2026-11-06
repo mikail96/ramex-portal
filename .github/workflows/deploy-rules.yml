@@ -1,0 +1,21 @@
+name: Deploy Database Rules
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'database.rules.json'
+      - 'firebase.json'
+      - '.github/workflows/deploy-rules.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy RTDB rules
+        uses: w9jds/firebase-action@master
+        with:
+          args: deploy --only database --project ramex-talep
+        env:
+          GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
