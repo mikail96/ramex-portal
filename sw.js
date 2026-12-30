@@ -23,7 +23,7 @@ self.addEventListener('notificationclick', function(event) {
   );
 });
 
-var CACHE_NAME = 'ramex-portal-v4';
+var CACHE_NAME = 'ramex-portal-v5';
 var ASSETS = [
   '/ramex-portal/',
   '/ramex-portal/index.html',
