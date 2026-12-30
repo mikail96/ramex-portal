@@ -5,8 +5,8 @@
   "start_url": "/ramex-portal/",
   "scope": "/ramex-portal/",
   "display": "standalone",
-  "background_color": "#0f1119",
-  "theme_color": "#d4a844",
+  "background_color": "#0A0908",
+  "theme_color": "#0A0908",
   "orientation": "portrait",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },

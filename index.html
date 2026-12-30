@@ -2,14 +2,16 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0f1119">
+<meta name="theme-color" content="#0A0908">
 <title>RAMEX&amp;MERSAŞ PORTAL</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
 
 <!-- Firebase SDK v8 -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -69,8 +71,9 @@ function requestPushPermission(userId) {
     if (document.getElementById("fcm-toast")) return;
     var div = document.createElement("div");
     div.id = "fcm-toast";
-    div.style.cssText = "position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#d4a844;color:#000;padding:12px 24px;border-radius:12px;font-weight:600;font-size:14px;z-index:99999;font-family:Outfit,sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.4);animation:slideDown .3s ease";
-    div.textContent = "🔔 " + (n.title || "") + " " + (n.body || "");
+    div.setAttribute("role", "status");
+    div.style.cssText = "position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:min(calc(100% - 32px),440px);box-sizing:border-box;background:#7ACB97;color:#120904;padding:14px 20px;border-radius:16px;font:700 17px/1.3 'Sofia Sans',sans-serif;text-align:center;z-index:99999;box-shadow:0 6px 24px rgba(0,0,0,.45)";
+    div.textContent = n.body || n.title || "Yeni bildirim";
     document.body.appendChild(div);
     setTimeout(function() { div.remove(); }, 4000);
   });
@@ -78,21 +81,19 @@ function requestPushPermission(userId) {
 </script>
 
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#0f1119;font-family:'Outfit',sans-serif}
-@keyframes slideDown{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translate(-50%,0)}}
-@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-@keyframes bounceIn{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
-@keyframes cartPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
-input:focus,select:focus{outline:none;border-color:#d4a844!important}
-::placeholder{color:#8b8fa3}
-select{appearance:auto}
-*::-webkit-scrollbar{display:none}
-*{scrollbar-width:none}
-*{-webkit-tap-highlight-color:transparent}
-button,a,input,select,div{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
-input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-input[type="number"]{-moz-appearance:textfield}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{overscroll-behavior-y:none;touch-action:manipulation}
+body{background:#0A0908;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+button{-webkit-user-select:none;user-select:none}
+input,select{outline:none}
+input:focus,select:focus{border-color:#EC671A!important}
+input::placeholder{color:#94867A;opacity:1}
+button:focus-visible{outline:2px solid #F58A48;outline-offset:2px}
+.strip{scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.sheet{animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -128,15 +129,16 @@ const CAT = [
 ];
 
 const STORE_LOGOS = {
-  alaturk: "data:image/jpeg;base64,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",
-  jax: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCACgAIUDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6pooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAK82+PnjG68F+CPt2mXrWmpSzCO3b7MJkdtrMVYH7oIB+bsQK9IYhVJPAHJr5P+O/xF0/4kLZeFvCtne3N5FqJEchUATnYyDYv3uSx6gYAzQNHq/wAW/iNd+Efhlpd/ZyxDXtTjiWAugIUlA0j7ehAHGPVhXTeB/Es3jv4b22qaZdJZ6lcQGN5AgcQXC8NlT1G7nHoRXzb4o1TU/FXxJtjpGhTeKNM8LxRWQtYFZopCi4ZmKg8NIDj1CCtv4C+K38AeKtX8P+LoZdDsbyJr6KK9yhgZQT/FjIZARnuUHc0gsaFt8c/EfheLxNo/ja1jl8RWnyWTRxBE8zph8dUwQ4buOPSvWfgpe+LdX8KrrHjO6jeS9w9rbpbrEY4scM2O7dcdhj1r5s8UQ+IPi9q/iXxjpNiBp2lxqsaBRuaNTkKP77hcuw/D0Fe1+GPinqviT4TXOseGrawvPEukoPt1hJnEigcvGFI+8BuA9Qy+lAHtVFc5beIJ5dOW88iDy47eOWUGUqxZ4w3yjH3eep9/SnSa1dx36WbQQtKF8x3iLSKF4x0HB57+x70xHQ0Vyy+IrwwJIbVQDbNckbJBgAZA6cfXpWjHqdwH0+OSFPMuGbeG3RlEHcBhyclRj3oA2KK5eTxO8DXAmtQOZFt8koJGWTYF3EYOcgkjoM1a0vxAuo6sbe3jDQGMSK/zAhSinJyMdW24ByCOaAN6iiigAooooAKKKKACqcWl2EV695HZWqXb53zrEodvq2MmrlFAFPT9LsNNEg06xtbQSEFxBCse4jpnAGaj1DRNK1KZZdR02yu5VXaHnt0kIGc4yR0rQooAr2NjaafB5FhawW0OS3lwxhFyepwBiodP0fTNOleTT9Os7WRxtZoIFQsOuCQOavUUAQvaW7ypK8ETSINqOUBKj0B7UQWltbqFgt4YlGeEQKOevT6CpqKAK8tjaTFDNawSFBtQtGDtHoPQUg0+zVIkW0twkTb41Ea4RvUccH3qzRQBXisbWKdporaBJmJJdYwGJPU5/E1IkEKPvSKNXyTuCgHJxn88D8qkooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//2Q==",
-  skylar: "data:image/jpeg;base64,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",
+  alaturk: "data:image/png;base64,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",
+  jax: "data:image/png;base64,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",
+  skylar: "data:image/png;base64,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",
 };
 
+// name: kayıtlarda kullanılan ad (değiştirme), title: ekranda görünen ad
 const STORES = [
-  { id: "alaturk", name: "A LA TÜRK", sub: "Türk Mutfağı & Kafe", icon: "🏪", color: "#2dd4bf" },
-  { id: "jax", name: "JAX COFFEE", sub: "Özel Kahve & İçecekler", icon: "☕", color: "#f59e0b" },
-  { id: "skylar", name: "SKYLAR COFFEE", sub: "Premium Kahve Deneyimi", icon: "⭐", color: "#a78bfa" },
+  { id: "alaturk", name: "A LA TÜRK", title: "A La Türk", sub: "Türk mutfağı ve kafe" },
+  { id: "jax", name: "JAX COFFEE", title: "Jax Coffee", sub: "Coffee & Bar" },
+  { id: "skylar", name: "SKYLAR COFFEE", title: "Skylar Coffee", sub: "Coffee & Bar" },
 ];
 
 const DEFAULT_USERS = {
@@ -158,1637 +160,941 @@ CAT.forEach(([emoji, catName, items]) => {
 const UNIT_OPTIONS = ["adet","kg","koli","litre","paket","demet"];
 const CAT_NAMES = CAT.map(([emoji, name]) => ({ emoji, name }));
 
-// ─── STYLES ───
-const font = `'Outfit', sans-serif`;
-const gold = "#d4a844";
-const darkBg = "#0f1119";
-const cardBg = "#1a1d2e";
-const cardBg2 = "#232740";
-const border = "#2a2e45";
-const textMain = "#e8e6e3";
-const textSub = "#8b8fa3";
-const green = "#34d399";
-const red = "#f87171";
-const orange = "#fb923c";
+// ─── GÖRÜNÜM ───
+const T = {
+  bg: "#0A0908", sheet: "#16110E", raised: "#211A15", line: "#2E2722", border: "#5C4F45", nav: "#100C0A",
+  text: "#F7F1EA", soft: "#DDD2C7", muted: "#B8AA9D", ink: "#120904",
+  orange: "#EC671A", orangeText: "#F58A48", orangeBg: "#2C160A",
+  gold: "#E2B04E", goldBg: "#2A1F0A", green: "#7ACB97", greenBg: "#12291B", red: "#FF9A8F", redBg: "#331412",
+};
+const BODY = "'Sofia Sans', -apple-system, 'Segoe UI', sans-serif";
+const HEAD = "'Sofia Sans Condensed', 'Sofia Sans', -apple-system, sans-serif";
+const SAFE_TOP = "env(safe-area-inset-top, 0px)";
+const SAFE_BOTTOM = "env(safe-area-inset-bottom, 0px)";
 
-// ─── MAIN APP ───
+const PATHS = {
+  box: "M12 3l8.500 4.500v9L12 21l-8.500-4.500v-9zM3.800 7.700L12 12l8.200-4.300M12 12v9",
+  list: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",
+  cart: "M3 4h2.500l2.300 11h10.400L20.500 7.500H6.300M9 19.500h.01M17 19.500h.01",
+  clip: "M8 5H6a1.500 1.500 0 0 0-1.500 1.500v13A1.500 1.500 0 0 0 6 21h12a1.500 1.500 0 0 0 1.500-1.500v-13A1.500 1.500 0 0 0 18 5h-2M9 3h6v4H9zM8.500 12h7M8.500 16h4.500",
+  gear: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM9 15a2 2 0 1 1 0 4 2 2 0 0 1 0-4z",
+  bell: "M18 9a6 6 0 0 0-12 0c0 6-2.500 8-2.500 8h17S18 15 18 9M13.700 20.500a2 2 0 0 1-3.400 0",
+  exit: "M10 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5M16 17l5-5-5-5M21 12H9",
+  search: "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20.500 20.500L16 16",
+  close: "M6 6l12 12M18 6L6 18", plus: "M12 5v14M5 12h14", minus: "M5 12h14", check: "M5 12.500l4.500 4.500L19 7.500",
+  down: "M5 9l7 7 7-7", grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+  trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5",
+  eye: "M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z",
+  eyeOff: "M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM4 4l16 16",
+};
+const Icon = ({ name, size = 24, width = 1.8, color = "currentColor", style }) => (
+  <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={width}
+    strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none", display: "block", ...style }}><path d={PATHS[name]} /></svg>
+);
+
+const page = {
+  minHeight: "100vh", maxWidth: 480, margin: "0 auto", position: "relative", overflow: "clip", boxSizing: "border-box",
+  background: T.bg, color: T.text, fontFamily: BODY,
+};
+const NAV_HEIGHT = `calc(76px + ${SAFE_BOTTOM})`;
+
+const Wordmark = ({ size = 26 }) => (
+  <span style={{ fontFamily: HEAD, fontWeight: 800, fontSize: size, lineHeight: 1, whiteSpace: "nowrap" }}>
+    <span style={{ color: T.orange }}>Ramex</span><span style={{ color: T.muted }}>&amp;</span><span style={{ color: T.gold }}>Mersaş</span>
+  </span>
+);
+const Header = ({ sub, left, right }) => (
+  <header style={{ boxSizing: "border-box", padding: `calc(18px + ${SAFE_TOP}) 12px 14px`, display: "grid", gridTemplateColumns: "48px 1fr 48px", alignItems: "center" }}>
+    <div>{left}</div>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 5, minWidth: 0 }}>
+      <Wordmark />
+      <span style={{ fontSize: 15, fontWeight: 600, color: T.muted }}>{sub}</span>
+    </div>
+    <div>{right}</div>
+  </header>
+);
+const IconButton = ({ name, label, onClick, color = T.text, badge }) => (
+  <button type="button" aria-label={label} onClick={onClick}
+    style={{ position: "relative", width: 48, height: 48, border: 0, background: "transparent", color, display: "flex", alignItems: "center", justifyContent: "center", padding: 0, cursor: "pointer" }}>
+    <Icon name={name} />
+    {badge > 0 && <Badge style={{ position: "absolute", top: 4, right: 4, minWidth: 18, height: 18, fontSize: 12 }}>{badge}</Badge>}
+  </button>
+);
+const Badge = ({ children, style }) => (
+  <span style={{ minWidth: 20, height: 20, boxSizing: "border-box", borderRadius: 10, padding: "0 5px", background: T.orange, color: T.ink, fontFamily: BODY, fontSize: 13, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", ...style }}>{children}</span>
+);
+
+const KINDS = { primary: [T.orange, T.ink], quiet: [T.raised, T.text], danger: ["#8F2A22", "#FFFFFF"], light: [T.text, T.ink] };
+const Button = ({ children, onClick, kind = "primary", disabled, style, type = "button" }) => (
+  <button type={type} onClick={onClick} disabled={disabled}
+    style={{ minHeight: 56, width: "100%", boxSizing: "border-box", border: 0, borderRadius: 16, background: KINDS[kind][0], color: KINDS[kind][1], fontFamily: BODY, fontWeight: 700, fontSize: 18, padding: "0 18px", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.55 : 1, ...style }}>{children}</button>
+);
+const SmallButton = ({ style, ...p }) => <Button {...p} style={{ width: "auto", minHeight: 44, flex: "none", fontSize: 16, padding: "0 16px", borderRadius: 13, ...style }} />;
+const TextButton = ({ children, onClick, color = T.orangeText, style }) => (
+  <button type="button" onClick={onClick} style={{ minHeight: 44, border: 0, background: "transparent", color, fontFamily: BODY, fontWeight: 600, fontSize: 16, padding: 0, cursor: "pointer", ...style }}>{children}</button>
+);
+// Geri alınamayan işler: ilk dokunuş sorar, ikincisi yapar
+function ConfirmButton({ children, ask, onConfirm, style }) {
+  const [armed, setArmed] = useState(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const tap = () => {
+    clearTimeout(timer.current);
+    if (armed) { setArmed(false); onConfirm(); return; }
+    setArmed(true); timer.current = setTimeout(() => setArmed(false), 4000);
+  };
+  return <TextButton color={T.red} onClick={tap} style={{ fontWeight: armed ? 700 : 600, ...style }}>{armed ? ask : children}</TextButton>;
+}
+
+const fieldBox = { height: 54, width: "100%", minWidth: 0, boxSizing: "border-box", border: `1px solid ${T.border}`, borderRadius: 14, background: T.raised, color: T.text, colorScheme: "dark", fontFamily: BODY, fontWeight: 500, fontSize: 17, padding: "0 16px" };
+const Labelled = ({ label, children, style }) => (
+  <label style={{ display: "flex", flexDirection: "column", gap: 7, minWidth: 0, flex: 1, ...style }}>
+    <span style={{ fontSize: 15, fontWeight: 600, color: T.soft }}>{label}</span>{children}
+  </label>
+);
+const Field = ({ label, style, inputStyle, ...input }) => (
+  <Labelled label={label} style={style}><input {...input} style={{ ...fieldBox, WebkitAppearance: "none", appearance: "none", ...inputStyle }} /></Labelled>
+);
+const Select = ({ label, options, style, ...input }) => (
+  <Labelled label={label} style={style}>
+    <span style={{ position: "relative", display: "block" }}>
+      <select {...input} style={{ ...fieldBox, WebkitAppearance: "none", appearance: "none", paddingRight: 40, textOverflow: "ellipsis" }}>
+        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+      <Icon name="down" size={18} width={2} color={T.muted} style={{ position: "absolute", right: 14, top: 18, pointerEvents: "none" }} />
+    </span>
+  </Labelled>
+);
+const SearchBox = ({ value, onChange }) => (
+  <div style={{ position: "relative" }}>
+    <Icon name="search" size={21} color={T.muted} style={{ position: "absolute", left: 15, top: 15 }} />
+    <input aria-label="Ürün ara" placeholder="Ürün ara" value={value} onChange={e => onChange(e.target.value)}
+      style={{ ...fieldBox, height: 50, border: 0, padding: "0 48px 0 46px" }} />
+    {value && <button type="button" aria-label="Aramayı temizle" onClick={() => onChange("")} style={{ position: "absolute", right: 3, top: 3, width: 44, height: 44, border: 0, background: "transparent", color: T.muted, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Icon name="close" size={20} /></button>}
+  </div>
+);
+
+const Title = ({ children, right }) => (
+  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, minHeight: 44 }}>
+    <h1 style={{ fontFamily: HEAD, fontWeight: 800, fontSize: 34, lineHeight: 1.05, minWidth: 0 }}>{children}</h1>{right}
+  </div>
+);
+const H2 = ({ children, right, size = 24 }) => (
+  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
+    <h2 style={{ fontFamily: HEAD, fontWeight: 800, fontSize: size, lineHeight: 1.1, minWidth: 0, overflowWrap: "anywhere" }}>{children}</h2>{right}
+  </div>
+);
+const Num = ({ children, size = 40, color = T.text }) => <span style={{ fontFamily: HEAD, fontWeight: 800, fontSize: size, lineHeight: 1, color }}>{children}</span>;
+const Small = ({ children, color = T.muted, style }) => <span style={{ fontSize: 15, lineHeight: 1.35, color, ...style }}>{children}</span>;
+const Panel = ({ children, style }) => <section style={{ background: T.sheet, borderRadius: 24, padding: 18, display: "flex", flexDirection: "column", gap: 16, ...style }}>{children}</section>;
+const Empty = ({ children }) => <p style={{ fontSize: 17, lineHeight: 1.4, color: T.soft, padding: "22px 0" }}>{children}</p>;
+const Message = ({ children, tone = "error" }) => (
+  <div role={tone === "error" ? "alert" : "status"} style={{ background: tone === "error" ? T.redBg : T.goldBg, color: tone === "error" ? "#FFB9B1" : "#F0CD86", borderRadius: 14, padding: "12px 16px", fontSize: 16, fontWeight: 600, lineHeight: 1.4 }}>{children}</div>
+);
+const Segmented = ({ options, value, onChange, label }) => (
+  <div role="group" aria-label={label} style={{ display: "flex", background: T.raised, borderRadius: 15, padding: 4 }}>
+    {options.map(([v, l, n]) => (
+      <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}
+        style={{ flex: "1 1 auto", height: 44, border: 0, borderRadius: 12, background: value === v ? T.text : "transparent", color: value === v ? T.ink : T.soft, fontFamily: BODY, fontWeight: 700, fontSize: 16, padding: "0 6px", cursor: "pointer", whiteSpace: "nowrap" }}>
+        {l}{n !== undefined && <span style={{ fontWeight: 500, marginLeft: 5, opacity: 0.75 }}>{n}</span>}
+      </button>
+    ))}
+  </div>
+);
+const Chip = ({ on, onClick, children, chipRef }) => (
+  <button type="button" ref={chipRef} aria-pressed={on} onClick={onClick}
+    style={{ minHeight: 44, flex: "none", border: 0, borderRadius: 13, background: on ? T.text : T.raised, color: on ? T.ink : T.soft, fontFamily: BODY, fontWeight: 600, fontSize: 16, padding: "0 14px", cursor: "pointer", whiteSpace: "nowrap" }}>{children}</button>
+);
+
+function Sheet({ title, onClose, children }) {
+  useEffect(() => {
+    const key = e => e.key === "Escape" && onClose();
+    const old = document.body.style.overflow;
+    document.addEventListener("keydown", key); document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", key); document.body.style.overflow = old; };
+  }, []);
+  return (
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 300, background: "rgba(0,0,0,.66)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      <div role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()} className="sheet"
+        style={{ width: "100%", maxWidth: 480, maxHeight: "88vh", overflowY: "auto", overscrollBehavior: "contain", boxSizing: "border-box", background: T.sheet, borderRadius: "30px 30px 0 0", padding: `20px 20px calc(24px + ${SAFE_BOTTOM})`, display: "flex", flexDirection: "column", gap: 18 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <h2 style={{ fontFamily: HEAD, fontWeight: 800, fontSize: 28, lineHeight: 1.08, minWidth: 0, overflowWrap: "anywhere" }}>{title}</h2>
+          <button type="button" aria-label="Kapat" onClick={onClose} style={{ flex: "none", width: 44, height: 44, border: 0, borderRadius: 22, background: T.raised, color: T.text, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Icon name="close" size={20} width={2} /></button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const Nav = ({ items, value, onChange, label }) => (
+  <nav aria-label={label} style={{ position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 480, boxSizing: "border-box", background: T.nav, display: "grid", gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`, padding: `9px 6px calc(14px + ${SAFE_BOTTOM})`, zIndex: 100 }}>
+    {items.map(([id, text, icon, badge, big]) => {
+      const on = value === id;
+      return (
+        <button key={id} type="button" aria-current={on ? "page" : undefined} onClick={() => onChange(id)}
+          style={{ minHeight: 50, border: 0, background: "transparent", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: big ? "flex-end" : "center", gap: 4, fontFamily: BODY, fontSize: 14, fontWeight: on || big ? 700 : 500, color: on ? T.orangeText : big ? T.text : T.muted, padding: 0, cursor: "pointer" }}>
+          <span style={{ position: "relative", ...(big ? { width: 58, height: 58, marginTop: -34, borderRadius: 29, background: T.orange, color: T.ink, display: "flex", alignItems: "center", justifyContent: "center" } : {}) }}>
+            <Icon name={icon} size={big ? 28 : 24} />
+            {badge > 0 && <Badge style={big ? { position: "absolute", top: -4, right: -6, background: T.text } : { position: "absolute", top: -8, left: 17, minWidth: 18, height: 18, fontSize: 12 }}>{badge}</Badge>}
+          </span>
+          {text}
+        </button>
+      );
+    })}
+  </nav>
+);
+
+// Dokununca seçilen, çıkınca kaydeden sayı kutusu
+function NumberBox({ value, onCommit, decimal, chain, label, placeholder, width = 58, color = T.text, bg = T.raised }) {
+  const [draft, setDraft] = useState(null);
+  const [saved, setSaved] = useState(false);
+  useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 1400); return () => clearTimeout(t); }, [saved]);
+  const commit = () => {
+    const v = parseNum(draft);
+    setDraft(null);
+    if (v !== null && v !== value) { onCommit(v); if (chain) setSaved(true); }
+  };
+  return (
+    <input aria-label={label} inputMode={decimal ? "decimal" : "numeric"} enterKeyHint={chain ? "next" : "done"} data-chain={chain || undefined} autoComplete="off" placeholder={placeholder}
+      value={draft === null ? (value === null || value === undefined ? "" : fmtNum(value)) : draft}
+      onFocus={e => { const el = e.target; setDraft(value === null || value === undefined ? "" : fmtNum(value)); setTimeout(() => { try { el.select(); } catch (x) {} }, 0); }}
+      onChange={e => setDraft(e.target.value.replace(decimal ? /[^\d.,]/g : /\D/g, "").slice(0, 7))}
+      onBlur={commit}
+      onKeyDown={e => {
+        if (e.key !== "Enter") return;
+        const all = chain ? [...document.querySelectorAll(`input[data-chain="${chain}"]`)] : [];
+        const next = all[all.indexOf(e.target) + 1];
+        if (next) next.focus(); else e.target.blur();
+      }}
+      style={{ width, height: 44, flex: "none", boxSizing: "border-box", border: `2px solid ${draft !== null ? T.orange : saved ? T.green : "transparent"}`, borderRadius: 12, background: bg, color: draft === null ? color : T.text, textAlign: "center", fontFamily: HEAD, fontWeight: 800, fontSize: 22, padding: "0 4px" }} />
+  );
+}
+const StepButton = ({ name, label, onClick, strong }) => (
+  <button type="button" aria-label={label} onClick={onClick}
+    style={{ width: 44, height: 44, flex: "none", border: 0, borderRadius: 13, background: strong ? T.orange : T.raised, color: strong ? T.ink : T.text, display: "flex", alignItems: "center", justifyContent: "center", padding: 0, cursor: "pointer" }}><Icon name={name} size={20} width={2.2} /></button>
+);
+const Stepper = ({ value, onChange, name }) => (
+  <div style={{ display: "flex", alignItems: "center", gap: 2, flex: "none" }}>
+    <StepButton name="minus" label={`${name} azalt`} onClick={() => onChange(Math.max(0, value - 1))} />
+    <NumberBox label={`${name} miktarı`} value={value} onCommit={onChange} width={52} bg="transparent" />
+    <StepButton name="plus" label={`${name} artır`} onClick={() => onChange(value + 1)} />
+  </div>
+);
+const Logo = ({ id, w = 76, h = 48 }) => (
+  <span style={{ flex: "none", width: w, height: h, boxSizing: "border-box", borderRadius: 12, background: "#FFFFFF", padding: "6px 8px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <img src={STORE_LOGOS[id]} alt="" style={{ maxWidth: "100%", maxHeight: "100%", display: "block" }} />
+  </span>
+);
+
+// ─── YARDIMCILAR ───
+const CAT_LABELS = {
+  "EKMEK & HAMUR İŞLERİ": "Ekmek ve hamur işleri", "SEBZELER": "Sebzeler", "MEYVELER": "Meyveler", "SÜT ÜRÜNLERİ & ŞARKÜTERİ": "Süt ürünleri ve şarküteri",
+  "PİKNİK & KAHVALTILIK": "Piknik ve kahvaltılık", "KONSERVE & SOS": "Konserve ve sos", "DONUK ÜRÜNLER": "Donuk ürünler", "ET & TAVUK": "Et ve tavuk",
+  "MAKARNA & BAKLIYAT": "Makarna ve bakliyat", "KURU GIDA & BAHARAT": "Kuru gıda ve baharat", "TATLILAR & DONDURMA": "Tatlılar ve dondurma", "BİRA": "Bira",
+  "SERTİÇKİLER": "Sert içkiler", "TEKİLA & RAKI": "Tekila ve rakı", "ŞARAP": "Şarap", "ALKOLSÜZ İÇECEKLER": "Alkolsüz içecekler", "LİTRELİK İÇECEKLER": "Litrelik içecekler",
+  "SÜT ÇEŞİTLERİ": "Süt çeşitleri", "ÇAY & İNFÜZYON": "Çay ve infüzyon", "KAHVE": "Kahve", "ŞURUP & PÜRE": "Şurup ve püre", "BARDAK & AMBALAJ": "Bardak ve ambalaj", "TEMİZLİK": "Temizlik",
+};
+const catLabel = c => CAT_LABELS[c] || c;
+const parseNum = s => {
+  if (s === null || s === undefined || String(s).trim() === "") return null;
+  const n = parseFloat(String(s).replace(",", "."));
+  return isFinite(n) ? Math.round(n * 100) / 100 : null;
+};
+const fmtNum = n => (Math.round(n * 100) / 100).toString().replace(".", ",");
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const fmtDate = d => new Date(d).toLocaleDateString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const localDay = d => d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+const lower = s => s.toLocaleLowerCase("tr");
+// Firebase anahtarında . # $ [ ] / kullanılamaz ("1/8 EKMEK", "B.MAKİNA..." gibi adlar var)
+const stockKey = name => name.replace(/[.#$\[\]\/~]/g, c => "~" + c.charCodeAt(0).toString(16));
+const db = () => firebase.database();
+const inc = n => firebase.database.ServerValue.increment(n);
+const groupByCategory = list => {
+  const map = new Map();
+  list.forEach(p => { if (!map.has(p.category)) map.set(p.category, []); map.get(p.category).push(p); });
+  return [...map.entries()];
+};
+
+function useToast() {
+  const [toast, setToast] = useState(null);
+  const timer = useRef(null);
+  const notify = useCallback((text, type = "success") => {
+    clearTimeout(timer.current); setToast({ text, type });
+    timer.current = setTimeout(() => setToast(null), type === "error" ? 4500 : 2500);
+  }, []);
+  const view = toast && (
+    <div role={toast.type === "error" ? "alert" : "status"} style={{ position: "fixed", top: `calc(14px + ${SAFE_TOP})`, left: "50%", transform: "translateX(-50%)", zIndex: 999, width: "max-content", maxWidth: "min(calc(100% - 32px), 440px)", boxSizing: "border-box", background: toast.type === "error" ? "#8F2A22" : T.green, color: toast.type === "error" ? "#FFFFFF" : T.ink, padding: "14px 20px", borderRadius: 16, fontFamily: BODY, fontWeight: 700, fontSize: 17, lineHeight: 1.3, textAlign: "center", boxShadow: "0 6px 24px rgba(0,0,0,.45)" }}>{toast.text}</div>
+  );
+  return [view, notify];
+}
+
+function sendAlert(target, msg) {
+  const id = newId();
+  return db().ref("alerts/" + id).set({ id, target, msg, icon: "", time: Date.now(), read: false });
+}
+
+// ─── ANA UYGULAMA ───
 function App() {
-  const [screen, setScreen] = useState("login");
-  const [role, setRole] = useState(null); // "store" | "depo"
-  const [store, setStore] = useState(null);
-  const [cart, setCart] = useState({});
+  const [session, setSession] = useState(null); // { role: "store" | "depo", store }
   const [orders, setOrders] = useState([]);
-  const [user, setUser] = useState("");
-  const [pass, setPass] = useState("");
-  const [loginError, setLoginError] = useState("");
-  const [search, setSearch] = useState("");
-  const [activeCat, setActiveCat] = useState(0);
-  const [showCart, setShowCart] = useState(false);
-  const [storeView, setStoreView] = useState("shop");
-  const [depoTab, setDepoTab] = useState("pending");
-  const [submitAnim, setSubmitAnim] = useState(false);
-  const [notification, setNotification] = useState(null);
   const [customProducts, setCustomProducts] = useState([]);
   const [hiddenProducts, setHiddenProducts] = useState([]);
-  const [newProd, setNewProd] = useState({ name: "", unit: "adet", category: CAT_NAMES[0].name });
-  const [prodSearch, setProdSearch] = useState("");
-  const [showHidden, setShowHidden] = useState(false);
-  const [users, setUsers] = useState(DEFAULT_USERS);
-  const [editingUser, setEditingUser] = useState(null);
-  const [editUser, setEditUser] = useState("");
-  const [editPass, setEditPass] = useState("");
-  const [confirmDelete, setConfirmDelete] = useState(null);
-  const [showCustom, setShowCustom] = useState(false);
+  const [users, setUsers] = useState(null); // yüklenene kadar null
   const [alerts, setAlerts] = useState([]);
-  const [showAlerts, setShowAlerts] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
-  const [exportDateFrom, setExportDateFrom] = useState("");
-  const [exportDateTo, setExportDateTo] = useState("");
-  const catScrollRef = useRef(null);
+  const [stock, setStock] = useState({});
+  const [online, setOnline] = useState(true);
+  const [toast, notify] = useToast();
 
-  // Merged products list (base - hidden + custom)
-  const products = useMemo(() => [
-    ...BASE_PRODUCTS.filter(p => !hiddenProducts.includes(p.name)),
-    ...customProducts
-  ], [customProducts, hiddenProducts]);
-
-  // All categories (base + any new from custom)
-  const allCategories = useMemo(() => {
-    const base = CAT_NAMES.map(c => c);
-    const customCats = customProducts
-      .filter(p => !base.find(b => b.name === p.category))
-      .map(p => ({ emoji: "📌", name: p.category }));
-    const seen = new Set();
-    return [...base, ...customCats].filter(c => { if (seen.has(c.name)) return false; seen.add(c.name); return true; });
-  }, [customProducts]);
-
-  // Firebase realtime listeners
-  useEffect(function() {
-    var db = firebase.database();
-    db.ref("orders").on("value", function(snap) {
-      var val = snap.val();
-      setOrders(val ? Object.values(val) : []);
-    });
-    db.ref("customProducts").on("value", function(snap) {
-      setCustomProducts(snap.val() || []);
-    });
-    db.ref("hiddenProducts").on("value", function(snap) {
-      setHiddenProducts(snap.val() || []);
-    });
-    db.ref("users").on("value", function(snap) {
-      if (snap.val()) setUsers(snap.val());
-    });
-    db.ref("alerts").on("value", function(snap) {
-      var val = snap.val();
-      setAlerts(val ? Object.values(val).sort(function(a,b) { return b.time - a.time; }) : []);
-    });
-    return function() { db.ref().off(); };
+  useEffect(() => {
+    const listen = (path, fn) => { const r = db().ref(path); r.on("value", s => fn(s.val()), e => console.error(path, e)); return r; };
+    const refs = [
+      listen("orders", v => setOrders(v ? Object.values(v).map(o => ({ ...o, items: o.items || [] })) : [])),
+      listen("customProducts", v => setCustomProducts(v ? Object.values(v) : [])),
+      listen("hiddenProducts", v => setHiddenProducts(v ? Object.values(v) : [])),
+      listen("users", v => { setUsers({ ...DEFAULT_USERS, ...v }); }),
+      listen("alerts", v => setAlerts(v ? Object.values(v).sort((a, b) => b.time - a.time) : [])),
+      listen("stock", v => setStock(v || {})),
+    ];
+    // İlk bağlantı kurulurken uyarı çıkmasın diye kısa bir pay bırakılır
+    let t = null;
+    const con = listen(".info/connected", v => { clearTimeout(t); if (v) setOnline(true); else t = setTimeout(() => setOnline(false), 5000); });
+    return () => { clearTimeout(t); [...refs, con].forEach(r => r.off()); };
   }, []);
 
-  // Save orders
-  var saveOrders = function(newOrders) {
-    setOrders(newOrders);
-    var obj = {};
-    newOrders.forEach(function(o) { obj[o.id] = o; });
-    firebase.database().ref("orders").set(obj);
-  };
-
-  // Save custom products
-  var saveCustomProducts = function(newList) {
-    setCustomProducts(newList);
-    firebase.database().ref("customProducts").set(newList);
-  };
-
-  // Save hidden products
-  var saveHiddenProducts = function(newList) {
-    setHiddenProducts(newList);
-    firebase.database().ref("hiddenProducts").set(newList);
-  };
-
-  // Save users
-  var saveUsers = function(newUsers) {
-    setUsers(newUsers);
-    firebase.database().ref("users").set(newUsers);
-  };
-
-  const updateUserCreds = (id, newU, newP) => {
-    if (!newU.trim() || !newP.trim()) { notify("Boş bırakılamaz", "error"); return; }
-    saveUsers({ ...users, [id]: { user: newU.trim(), pass: newP.trim() } });
-    setEditingUser(null);
-    notify("Giriş bilgileri güncellendi!");
-  };
-
-  const addProduct = () => {
-    const name = newProd.name.trim().toLocaleUpperCase("tr");
-    if (!name) { notify("Ürün adı girin", "error"); return; }
-    if (products.find(p => p.name === name)) { notify("Bu ürün zaten var", "error"); return; }
-    if (hiddenProducts.includes(name)) {
-      saveHiddenProducts(hiddenProducts.filter(n => n !== name));
-      notify(name + " geri eklendi!");
-      setNewProd({ name: "", unit: "adet", category: newProd.category });
-      return;
-    }
-    const catInfo = allCategories.find(c => c.name === newProd.category);
-    const item = { name, unit: newProd.unit, category: newProd.category, emoji: catInfo ? catInfo.emoji : "📌" };
-    saveCustomProducts([...customProducts, item]);
-    setNewProd({ name: "", unit: "adet", category: newProd.category });
-    notify(name + " eklendi!");
-  };
-
-  const hideProduct = (name) => {
-    saveHiddenProducts([...hiddenProducts, name]);
-    notify(name + " kaldırıldı");
-    setConfirmDelete(null);
-  };
-
-  const restoreProduct = (name) => {
-    saveHiddenProducts(hiddenProducts.filter(n => n !== name));
-    notify(name + " geri eklendi!");
-  };
-
-  const deleteCustomProduct = (name) => {
-    saveCustomProducts(customProducts.filter(p => p.name !== name));
-    notify(name + " silindi");
-    setConfirmDelete(null);
-  };
-
-  const removeProduct = (productName) => {
-    if (BASE_PRODUCTS.find(p => p.name === productName)) {
-      hideProduct(productName);
-    } else {
-      deleteCustomProduct(productName);
-    }
-  };
-
-  // Notify
-  const notify = (msg, type = "success") => {
-    setNotification({ msg, type });
-    setTimeout(() => setNotification(null), 3000);
-  };
-
-  // Login handler
-  const handleLogin = () => {
-    if (role === "store" && store) {
-      const u = users[store.id];
-      if (user === u.user && pass === u.pass) {
-        setScreen("store");
-        setLoginError("");
-        setTimeout(function() { requestPushPermission(store.id); }, 1500);
-      } else {
-        setLoginError("Kullanıcı adı veya şifre hatalı");
-      }
-    } else if (role === "depo") {
-      if (user === users.depo.user && pass === users.depo.pass) {
-        setScreen("depo");
-        setLoginError("");
-        setTimeout(function() { requestPushPermission("depo"); }, 1500);
-      } else {
-        setLoginError("Kullanıcı adı veya şifre hatalı");
-      }
-    }
-  };
-
-  // Cart functions
-  const addToCart = (idx) => setCart(c => ({ ...c, [idx]: (c[idx] || 0) + 1 }));
-  const removeFromCart = (idx) => setCart(c => {
-    const n = { ...c };
-    if (n[idx] > 1) n[idx]--;
-    else delete n[idx];
-    return n;
-  });
-  const setCartQty = (idx, qty) => setCart(c => {
-    const n = { ...c };
-    if (qty > 0) n[idx] = qty;
-    else delete n[idx];
-    return n;
-  });
-  const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
-  const cartItems = Object.entries(cart).map(([idx, qty]) => ({ ...products[idx], idx: +idx, qty }));
-
-  // Send alert
-  var sendAlert = function(target, msg, icon) {
-    var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    firebase.database().ref("alerts/" + id).set({
-      id: id, target: target, msg: msg, icon: icon || "📋",
-      time: Date.now(), read: false,
-    });
-  };
-
-  // My alerts (filtered by role)
-  var myAlerts = useMemo(function() {
-    if (role === "depo") return alerts.filter(function(a) { return a.target === "depo"; });
-    if (role === "store" && store) return alerts.filter(function(a) { return a.target === store.id; });
-    return [];
-  }, [alerts, role, store]);
-
-  var unreadCount = myAlerts.filter(function(a) { return !a.read; }).length;
-
-  var markAlertsRead = function() {
-    myAlerts.forEach(function(a) {
-      if (!a.read) firebase.database().ref("alerts/" + a.id + "/read").set(true);
-    });
-  };
-
-  var clearMyAlerts = function() {
-    myAlerts.forEach(function(a) {
-      firebase.database().ref("alerts/" + a.id).remove();
-    });
-    setShowAlerts(false);
-  };
-
-  // Auto-cleanup alerts older than 7 days
-  useEffect(function() {
-    var cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    alerts.forEach(function(a) {
-      if (a.time && a.time < cutoff) {
-        firebase.database().ref("alerts/" + a.id).remove();
-      }
-    });
+  // 7 günden eski bildirimleri temizle
+  useEffect(() => {
+    const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    alerts.forEach(a => { if (a.time && a.time < cutoff) db().ref("alerts/" + a.id).remove(); });
   }, [alerts]);
 
-  // Submit order
-  const submitOrder = () => {
-    if (cartItems.length === 0) return;
-    setSubmitAnim(true);
-    const order = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      store: store.id,
-      storeName: store.name,
-      items: cartItems.map(i => ({ name: i.name, unit: i.unit, qty: i.qty, category: i.category })),
-      date: new Date().toISOString(),
-      status: "pending",
-    };
-    const newOrders = [order, ...orders];
-    saveOrders(newOrders);
-    sendAlert("depo", store.name + " yeni ürün talebi gönderdi (" + cartItems.length + " ürün)", "🔔");
-    setCart({});
-    setShowCart(false);
-    setTimeout(() => {
-      setSubmitAnim(false);
-      notify("Talep başarıyla gönderildi!");
-    }, 800);
+  const products = useMemo(() => [...BASE_PRODUCTS.filter(p => !hiddenProducts.includes(p.name)), ...customProducts], [customProducts, hiddenProducts]);
+  const categories = useMemo(() => [...new Set([...CAT_NAMES.map(c => c.name), ...customProducts.map(p => p.category)])], [customProducts]);
+  const target = session && (session.role === "depo" ? "depo" : session.store.id);
+  const myAlerts = useMemo(() => alerts.filter(a => a.target === target), [alerts, target]);
+
+  const login = next => {
+    setSession(next); window.scrollTo(0, 0);
+    setTimeout(() => requestPushPermission(next.role === "depo" ? "depo" : next.store.id), 1500);
   };
+  const shared = { orders, products, categories, notify, myAlerts, logout: () => { setSession(null); window.scrollTo(0, 0); } };
+  const offline = !online && <div style={{ padding: "0 20px 12px" }}><Message>İnternet bağlantısı yok. İşlemler bağlantı gelince tamamlanır.</Message></div>;
 
-  // Depo: approve order with adjusted quantities
-  const approveOrder = (orderId, adjustedQtys) => {
-    var targetStore = "";
-    var storeName = "";
-    const newOrders = orders.map(o => {
-      if (o.id === orderId) {
-        targetStore = o.store;
-        storeName = o.storeName;
-        var approved = [];
-        var removed = [];
-        o.items.forEach(item => {
-          var newQty = adjustedQtys.hasOwnProperty(item.name) ? adjustedQtys[item.name] : item.qty;
-          if (newQty > 0) {
-            approved.push({ name: item.name, unit: item.unit, qty: newQty, category: item.category, originalQty: item.qty });
-          } else {
-            removed.push(item);
-          }
-        });
-        return {
-          ...o,
-          status: "approved",
-          approvedDate: new Date().toISOString(),
-          items: approved,
-          removedItems: removed,
-        };
-      }
-      return o;
-    });
-    saveOrders(newOrders);
-    sendAlert(targetStore, "Ürün talebiniz onaylandı! ✅", "✅");
-    notify("Talep onaylandı!");
-  };
-
-  // Depo: reject order
-  const rejectOrder = (orderId) => {
-    var targetStore = "";
-    const newOrders = orders.map(o => {
-      if (o.id === orderId) {
-        targetStore = o.store;
-        return { ...o, status: "rejected", rejectedDate: new Date().toISOString() };
-      }
-      return o;
-    });
-    saveOrders(newOrders);
-    sendAlert(targetStore, "Ürün talebiniz reddedildi ❌", "❌");
-    notify("Talep reddedildi");
-  };
-
-  // Export to CSV (Excel uyumlu)
-  const exportToCSV = () => {
-    var all = orders.filter(o => o.status === "approved");
-    if (all.length === 0) { notify("Dışa aktarılacak veri yok", "error"); return; }
-    
-    // Date filter
-    var fromDate = exportDateFrom ? new Date(exportDateFrom + "T00:00:00") : null;
-    var toDate = exportDateTo ? new Date(exportDateTo + "T23:59:59") : null;
-    
-    var approved = all.filter(function(o) {
-      var dt = new Date(o.approvedDate || o.date);
-      if (fromDate && dt < fromDate) return false;
-      if (toDate && dt > toDate) return false;
-      return true;
-    });
-    
-    if (approved.length === 0) { notify("Seçilen tarih aralığında veri yok", "error"); return; }
-    
-    let csv = "\uFEFF";
-    csv += "Talep Tarihi;Magaza;Urun Adi;Birim;Miktar;Durum\n";
-    approved.forEach(o => {
-      var dt = new Date(o.approvedDate || o.date);
-      var tarih = '="' + ("0"+dt.getDate()).slice(-2) + "." + ("0"+(dt.getMonth()+1)).slice(-2) + "." + dt.getFullYear() + '"';
-      o.items.forEach(item => {
-        csv += tarih + ";" + o.storeName + ";" + item.name + ";" + item.unit + ";" + item.qty + ";Onaylandi\n";
-      });
-      if (o.removedItems) {
-        o.removedItems.forEach(item => {
-          csv += tarih + ";" + o.storeName + ";" + item.name + ";" + item.unit + ";" + item.qty + ";Stokta Yok\n";
-        });
-      }
-    });
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    var fn = "talep_rapor";
-    if (exportDateFrom) fn += "_" + exportDateFrom;
-    if (exportDateTo) fn += "_" + exportDateTo;
-    if (!exportDateFrom && !exportDateTo) fn += "_" + new Date().toISOString().slice(0, 7);
-    a.download = fn + ".csv";
-    a.click();
-    URL.revokeObjectURL(url);
-    notify(approved.length + " talep dışa aktarıldı!");
-  };
-
-  // Reset data (actual reset after confirmation)
-  const resetData = () => {
-    saveOrders([]);
-    firebase.database().ref("alerts").remove();
-    setConfirmReset(false);
-    notify("Veriler sıfırlandı");
-  };
-
-  // Filtered products
-  const filtered = useMemo(() => {
-    if (!search) return products;
-    const s = search.toLocaleLowerCase("tr");
-    return products.filter(p => p.name.toLocaleLowerCase("tr").includes(s));
-  }, [search]);
-
-  // Orders for current store
-  const storeOrders = useMemo(() =>
-    store ? orders.filter(o => o.store === store.id) : [],
-    [orders, store]
+  return (
+    <>
+      {toast}
+      {!session ? <Login users={users} onLogin={login} offline={offline} />
+        : session.role === "store" ? <StoreApp {...shared} store={session.store} offline={offline} />
+        : <DepoApp {...shared} stock={stock} users={users} customProducts={customProducts} hiddenProducts={hiddenProducts} offline={offline} />}
+    </>
   );
+}
 
-  // ─── RENDER ───
-
-
-  const baseStyle = {
-    fontFamily: font,
-    background: darkBg,
-    color: textMain,
-    minHeight: "100vh",
-    maxWidth: 480,
-    margin: "0 auto",
-    position: "relative",
-    overflow: "hidden",
+// ─── GİRİŞ ───
+function Login({ users, onLogin, offline }) {
+  const [role, setRole] = useState("store");
+  const [store, setStore] = useState(null);
+  const [user, setUser] = useState("");
+  const [pass, setPass] = useState("");
+  const [show, setShow] = useState(false);
+  const [error, setError] = useState("");
+  const reset = () => { setUser(""); setPass(""); setError(""); };
+  const submit = e => {
+    e.preventDefault();
+    if (!users) return setError("Bağlantı kurulamadı. İnterneti kontrol edip tekrar deneyin.");
+    const u = users[role === "depo" ? "depo" : store.id];
+    if (u && user.trim() === u.user && pass === u.pass) onLogin({ role, store });
+    else setError("Kullanıcı adı veya şifre hatalı");
   };
-
-  // Notification Toast
-  const Toast = notification && (
-    <div style={{
-      position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)",
-      background: notification.type === "error" ? red : green,
-      color: "#000", padding: "12px 24px", borderRadius: 12,
-      fontWeight: 600, fontSize: 14, zIndex: 9999,
-      animation: "slideDown .3s ease",
-      boxShadow: "0 8px 32px rgba(0,0,0,.4)",
-    }}>
-      {notification.type === "error" ? "⚠️" : "✅"} {notification.msg}
-    </div>
-  );
-
-  // ─── LOGIN SCREEN ───
-  if (screen === "login") {
-    return (
-      <div style={baseStyle}>
-                {Toast}
-        <style>{`
-          @keyframes slideDown { from { opacity:0; transform: translate(-50%,-20px); } to { opacity:1; transform: translate(-50%,0); } }
-          @keyframes fadeUp { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
-          @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-          input:focus { outline: none; border-color: ${gold} !important; }
-          ::placeholder { color: ${textSub}; }
-          * { box-sizing: border-box; }
-        `}</style>
-
-        <div style={{ padding: "60px 24px 24px", textAlign: "center" }}>
-          <div style={{ fontSize: 48, marginBottom: 8 }}>📦</div>
-          <h1 style={{
-            fontSize: 28, fontWeight: 800, color: gold,
-            letterSpacing: 3, marginBottom: 4,
-          }}>RAMEX&MERSAŞ</h1>
-          <p style={{ color: textSub, fontSize: 13, letterSpacing: 4, fontWeight: 300 }}>
-            MAĞAZA & DEPO YÖNETİM SİSTEMİ
-          </p>
-        </div>
-
-        {/* Developed by */}
-        <div style={{ position: "fixed", bottom: 12, left: 0, right: 0, textAlign: "center" }}>
-          <span style={{ fontSize: 10, color: "#555", fontFamily: font, letterSpacing: 1 }}>
-            Developed by Ömer Kızıldaş
-          </span>
-        </div>
-
-        {/* Role Selection */}
-        <div style={{ padding: "16px 24px" }}>
-          <p style={{ fontSize: 11, fontWeight: 600, color: textSub, letterSpacing: 2, marginBottom: 12 }}>ROL SEÇİN</p>
-          <div style={{ display: "flex", gap: 12 }}>
-            {[["store", "🏪", "Mağaza Personeli"], ["depo", "📦", "Depo Ekibi"]].map(([r, icon, label]) => (
-              <button key={r} onClick={() => { setRole(r); setStore(null); setUser(""); setPass(""); setLoginError(""); }}
-                style={{
-                  flex: 1, padding: "14px 16px", borderRadius: 12,
-                  border: `2px solid ${role === r ? gold : border}`,
-                  background: role === r ? gold + "15" : "transparent",
-                  color: role === r ? gold : textSub,
-                  cursor: "pointer", fontSize: 14, fontWeight: 600,
-                  fontFamily: font, display: "flex", alignItems: "center", gap: 8,
-                  transition: "all .2s",
-                }}>
-                <span style={{ fontSize: 20 }}>{icon}</span> {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Store Selection */}
+  return (
+    <div style={{ ...page, display: "flex", flexDirection: "column" }}>
+      <div style={{ padding: `calc(46px + ${SAFE_TOP}) 20px 30px`, display: "flex", flexDirection: "column", alignItems: "center", gap: 9 }}>
+        <Wordmark size={44} />
+        <span style={{ fontSize: 17, fontWeight: 500, color: T.soft }}>Mağaza ve depo yönetimi</span>
+      </div>
+      {offline}
+      <form onSubmit={submit} style={{ flex: 1, background: T.sheet, borderRadius: "30px 30px 0 0", padding: `26px 22px calc(22px + ${SAFE_BOTTOM})`, display: "flex", flexDirection: "column", gap: 20 }}>
+        <Title>Giriş</Title>
+        <Segmented label="Giriş türü" options={[["store", "Mağaza"], ["depo", "Depo"]]} value={role} onChange={r => { setRole(r); setStore(null); reset(); }} />
         {role === "store" && (
-          <div style={{ padding: "8px 24px", animation: "fadeUp .3s ease" }}>
-            <p style={{ fontSize: 11, fontWeight: 600, color: textSub, letterSpacing: 2, marginBottom: 12 }}>MAĞAZA SEÇİN</p>
-            {STORES.map(s => (
-              <button key={s.id} onClick={() => { setStore(s); setUser(""); setPass(""); }}
-                style={{
-                  width: "100%", padding: "16px", borderRadius: 14,
-                  border: `2px solid ${(store && store.id) === s.id ? s.color : border}`,
-                  background: (store && store.id) === s.id ? s.color + "12" : cardBg,
-                  marginBottom: 10, cursor: "pointer", display: "flex",
-                  alignItems: "center", gap: 14, textAlign: "left",
-                  transition: "all .2s",
-                }}>
-                <img src={STORE_LOGOS[s.id]} style={{
-                  width: 52, height: 52, borderRadius: 12,
-                  objectFit: "contain", background: "#fff",
-                }} />
-                <div>
-                  <div style={{ color: textMain, fontWeight: 700, fontSize: 15, fontFamily: font }}>{s.name}</div>
-                  <div style={{ color: textSub, fontSize: 12, fontFamily: font }}>{s.sub}</div>
-                </div>
-                <div style={{
-                  marginLeft: "auto", width: 22, height: 22, borderRadius: 11,
-                  border: `2px solid ${(store && store.id) === s.id ? s.color : border}`,
-                  background: (store && store.id) === s.id ? s.color : "transparent",
-                  transition: "all .2s",
-                }} />
-              </button>
-            ))}
+          <div role="group" aria-label="Mağaza" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {STORES.map(s => {
+              const on = store && store.id === s.id;
+              return (
+                <button key={s.id} type="button" aria-pressed={!!on} onClick={() => { setStore(s); reset(); }}
+                  style={{ minHeight: 76, border: `2px solid ${on ? T.orange : "transparent"}`, borderRadius: 18, background: on ? T.orangeBg : T.raised, display: "flex", alignItems: "center", gap: 14, padding: "10px 14px 10px 12px", textAlign: "left", fontFamily: BODY, color: T.text, cursor: "pointer" }}>
+                  <Logo id={s.id} />
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: "block", fontFamily: HEAD, fontWeight: 800, fontSize: 21, lineHeight: 1.15 }}>{s.title}</span>
+                    <Small>{s.sub}</Small>
+                  </span>
+                  {on && <Icon name="check" size={22} width={2.4} color={T.orangeText} />}
+                </button>
+              );
+            })}
           </div>
         )}
-
-        {/* Login Form */}
-        {((role === "store" && store) || role === "depo") && (
-          <div style={{ padding: "8px 24px 32px", animation: "fadeUp .3s ease" }}>
-            <input placeholder="Kullanıcı Adı" value={user}
-              onChange={e => setUser(e.target.value)}
-              style={{
-                width: "100%", padding: "14px 16px", borderRadius: 12,
-                border: `2px solid ${border}`, background: cardBg,
-                color: textMain, fontSize: 15, fontFamily: font,
-                marginBottom: 10,
-              }} />
-            <input placeholder="Şifre" type="password" value={pass}
-              onChange={e => setPass(e.target.value)}
-              onKeyDown={e => e.key === "Enter" && handleLogin()}
-              style={{
-                width: "100%", padding: "14px 16px", borderRadius: 12,
-                border: `2px solid ${border}`, background: cardBg,
-                color: textMain, fontSize: 15, fontFamily: font,
-                marginBottom: 10,
-              }} />
-            {loginError && (
-              <p style={{ color: red, fontSize: 13, marginBottom: 10 }}>⚠️ {loginError}</p>
-            )}
-            <button onClick={handleLogin}
-              style={{
-                width: "100%", padding: "16px", borderRadius: 14,
-                background: `linear-gradient(135deg, ${gold}, #c4912e)`,
-                border: "none", color: "#000", fontSize: 16, fontWeight: 700,
-                cursor: "pointer", fontFamily: font, letterSpacing: 1,
-              }}>
-              GİRİŞ YAP
-            </button>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  // ─── STORE SCREEN ───
-  if (screen === "store") {
-
-    return (
-      <div style={baseStyle}>
-                {Toast}
-        <style>{`
-          @keyframes slideDown { from { opacity:0; transform: translate(-50%,-20px); } to { opacity:1; transform: translate(-50%,0); } }
-          @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
-          @keyframes bounceIn { 0% { transform: scale(0); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
-          @keyframes cartPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
-          input:focus { outline: none; border-color: ${gold} !important; }
-          ::placeholder { color: ${textSub}; }
-          * { box-sizing: border-box; scrollbar-width: none; }
-          *::-webkit-scrollbar { display: none; }
-        `}</style>
-
-        {/* Header */}
-        <div style={{
-          padding: "16px 20px", display: "flex", alignItems: "center",
-          justifyContent: "space-between", borderBottom: `1px solid ${border}`,
-          position: "sticky", top: 0, background: darkBg, zIndex: 100,
-        }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <button onClick={() => { setScreen("login"); setRole(null); setStore(null); setCart({}); }}
-              style={{ background: "none", border: "none", color: textSub, cursor: "pointer", fontSize: 20, padding: 4 }}>
-              ←
-            </button>
-            <div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: store.color, fontFamily: font }}>{store.name}</div>
-              <div style={{ fontSize: 11, color: textSub, fontFamily: font }}>Talep Sistemi</div>
-            </div>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <button onClick={() => { setShowAlerts(!showAlerts); if (!showAlerts) markAlertsRead(); }}
-              style={{
-                position: "relative", background: cardBg, border: `1px solid ${border}`,
-                borderRadius: 12, padding: "10px 12px", cursor: "pointer",
-              }}>
-              <span style={{ fontSize: 20 }}>🔔</span>
-              {unreadCount > 0 && (
-                <span style={{
-                  position: "absolute", top: -6, right: -6,
-                  background: orange, color: "#000", fontSize: 10, fontWeight: 700,
-                  width: 20, height: 20, borderRadius: 10,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                }}>{unreadCount}</span>
-              )}
-            </button>
-            <button onClick={() => setShowCart(!showCart)}
-              style={{
-                position: "relative", background: cardBg, border: `1px solid ${border}`,
-                borderRadius: 12, padding: "10px 14px", cursor: "pointer",
-                animation: cartCount > 0 ? "cartPulse .4s ease" : "none",
-              }}>
-              <span style={{ fontSize: 22 }}>🛒</span>
-              {cartCount > 0 && (
-                <span style={{
-                  position: "absolute", top: -6, right: -6,
-                  background: red, color: "#fff", fontSize: 11, fontWeight: 700,
-                  width: 22, height: 22, borderRadius: 11,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  animation: "bounceIn .3s ease",
-                }}>{cartCount}</span>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Alerts Panel */}
-        {showAlerts && (
-          <div style={{ padding: "12px 16px", background: cardBg2, borderBottom: `1px solid ${border}` }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: gold, fontFamily: font }}>🔔 Bildirimler</span>
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                {myAlerts.length > 0 && (
-                  <button onClick={clearMyAlerts} style={{ background: "none", border: "none", color: red, cursor: "pointer", fontSize: 11, fontFamily: font }}>Temizle</button>
-                )}
-                <button onClick={() => setShowAlerts(false)} style={{ background: "none", border: "none", color: textSub, cursor: "pointer", fontSize: 16 }}>✕</button>
-              </div>
-            </div>
-            {myAlerts.length === 0 ? (
-              <p style={{ fontSize: 12, color: textSub, textAlign: "center", padding: "12px 0", fontFamily: font }}>Bildirim yok</p>
-            ) : (
-              myAlerts.slice(0, 20).map(a => (
-                <div key={a.id} style={{
-                  padding: "8px 10px", background: a.read ? "transparent" : gold + "10",
-                  borderRadius: 8, marginBottom: 4, border: `1px solid ${a.read ? "transparent" : gold + "20"}`,
-                }}>
-                  <div style={{ fontSize: 12, color: textMain, fontFamily: font }}>{a.icon} {a.msg}</div>
-                  <div style={{ fontSize: 10, color: textSub, fontFamily: font, marginTop: 2 }}>
-                    {new Date(a.time).toLocaleDateString("tr-TR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        )}
-
-        {/* Tabs */}
-        <div style={{ display: "flex", borderBottom: `1px solid ${border}` }}>
-          {[["shop", "🛍 Ürünler"], ["orders", "📋 Taleplerim"]].map(([v, label]) => (
-            <button key={v} onClick={() => setStoreView(v)}
-              style={{
-                flex: 1, padding: "12px", background: "none",
-                border: "none", borderBottom: `3px solid ${storeView === v ? gold : "transparent"}`,
-                color: storeView === v ? gold : textSub,
-                fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: font,
-              }}>{label}</button>
-          ))}
-        </div>
-
-        {storeView === "shop" && !showCart && (
+        {(role === "depo" || store) && (
           <>
-            {/* Search */}
-            <div style={{ padding: "12px 16px" }}>
-              <div style={{ position: "relative" }}>
-                <span style={{ position: "absolute", left: 14, top: 12, fontSize: 16, color: textSub }}>🔍</span>
-                <input placeholder="Ürün ara..." value={search} onChange={e => setSearch(e.target.value)}
-                  style={{
-                    width: "100%", padding: "12px 12px 12px 42px", borderRadius: 12,
-                    border: `1px solid ${border}`, background: cardBg,
-                    color: textMain, fontSize: 14, fontFamily: font,
-                  }} />
-              </div>
+            <Field label="Kullanıcı adı" name="username" autoCapitalize="off" autoCorrect="off" autoComplete="username" value={user} onChange={e => setUser(e.target.value)} />
+            <div style={{ position: "relative" }}>
+              <Field label="Şifre" name="password" type={show ? "text" : "password"} autoComplete="current-password" value={pass} onChange={e => setPass(e.target.value)} inputStyle={{ paddingRight: 54 }} />
+              <button type="button" aria-label={show ? "Şifreyi gizle" : "Şifreyi göster"} onClick={() => setShow(!show)} style={{ position: "absolute", right: 5, bottom: 5, width: 44, height: 44, border: 0, background: "transparent", color: T.muted, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Icon name={show ? "eyeOff" : "eye"} size={22} /></button>
             </div>
-
-            {/* Categories */}
-            {!search && (
-              <div ref={catScrollRef} style={{
-                display: "flex", gap: 6, padding: "0 16px 12px",
-                overflowX: "auto", whiteSpace: "nowrap",
-              }}>
-                {allCategories.map((cat, i) => (
-                  <button key={i} onClick={() => setActiveCat(i)}
-                    style={{
-                      padding: "8px 14px", borderRadius: 20,
-                      border: `1px solid ${activeCat === i ? gold : border}`,
-                      background: activeCat === i ? gold + "20" : "transparent",
-                      color: activeCat === i ? gold : textSub,
-                      fontSize: 12, fontWeight: 500, cursor: "pointer",
-                      fontFamily: font, whiteSpace: "nowrap", flexShrink: 0,
-                    }}>
-                    {cat.emoji} {cat.name.length > 12 ? cat.name.slice(0, 12) + "…" : cat.name}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Products */}
-            <div style={{ padding: "0 16px 100px" }}>
-              {search ? (
-                // Search results
-                filtered.length === 0 ? (
-                  <p style={{ textAlign: "center", color: textSub, padding: 40 }}>Ürün bulunamadı</p>
-                ) : (
-                  filtered.map((p, fi) => {
-                    const realIdx = products.indexOf(p);
-                    return <ProductCard key={realIdx} p={p} idx={realIdx} cart={cart} add={addToCart} remove={removeFromCart} setQty={setCartQty} />;
-                  })
-                )
-              ) : (
-                // Category view
-                <>
-                  <h3 style={{
-                    fontSize: 15, fontWeight: 700, color: gold, marginBottom: 12,
-                    display: "flex", alignItems: "center", gap: 8,
-                  }}>
-                    <span style={{ fontSize: 20 }}>{(allCategories[activeCat] && allCategories[activeCat].emoji)}</span>
-                    {(allCategories[activeCat] && allCategories[activeCat].name)}
-                  </h3>
-                  {(() => {
-                    const catName = (allCategories[activeCat] && allCategories[activeCat].name);
-                    return products.map((p, idx) => {
-                      if (p.category !== catName) return null;
-                      return <ProductCard key={idx} p={p} idx={idx} cart={cart} add={addToCart} remove={removeFromCart} setQty={setCartQty} />;
-                    });
-                  })()}
-                </>
-              )}
-            </div>
+            {error && <Message>{error}</Message>}
+            <Button type="submit">Giriş yap</Button>
           </>
         )}
-
-        {/* Cart View */}
-        {showCart && (
-          <div style={{ padding: "16px", animation: "fadeUp .3s ease", paddingBottom: 100 }}>
-            <h3 style={{ fontSize: 18, fontWeight: 700, marginBottom: 16, color: gold }}>
-              🛒 Sepetim ({cartCount} ürün)
-            </h3>
-            {cartItems.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "60px 0", color: textSub }}>
-                <div style={{ fontSize: 48, marginBottom: 12 }}>🛒</div>
-                <p>Sepetiniz boş</p>
-              </div>
-            ) : (
-              <>
-                {cartItems.map(item => (
-                  <CartItemRow key={item.idx} item={item} add={addToCart} remove={removeFromCart} setQty={setCartQty} />
-                ))}
-
-                <button onClick={submitOrder} disabled={submitAnim}
-                  style={{
-                    width: "100%", padding: "16px", borderRadius: 14,
-                    background: submitAnim ? green : `linear-gradient(135deg, ${gold}, #c4912e)`,
-                    border: "none", color: "#000", fontSize: 16, fontWeight: 700,
-                    cursor: submitAnim ? "default" : "pointer", fontFamily: font,
-                    marginTop: 16, transition: "all .3s",
-                  }}>
-                  {submitAnim ? "✅ Gönderildi!" : `TALEBİ GÖNDER (${cartCount} ürün)`}
-                </button>
-              </>
-            )}
-          </div>
-        )}
-
-        {/* Store Orders View */}
-        {storeView === "orders" && !showCart && (
-          <div style={{ padding: "16px", paddingBottom: 100, animation: "fadeUp .3s ease" }}>
-            {storeOrders.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "60px 0", color: textSub }}>
-                <div style={{ fontSize: 48, marginBottom: 12 }}>📋</div>
-                <p>Henüz talep yok</p>
-              </div>
-            ) : (
-              storeOrders.map(order => (
-                <OrderCard key={order.id} order={order} isDepo={false} />
-              ))
-            )}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  // ─── DEPO SCREEN ───
-  if (screen === "depo") {
-    const pending = orders.filter(o => o.status === "pending");
-    const approved = orders.filter(o => o.status === "approved");
-    const rejected = orders.filter(o => o.status === "rejected");
-
-    return (
-      <div style={baseStyle}>
-                {Toast}
-        <style>{`
-          @keyframes slideDown { from { opacity:0; transform: translate(-50%,-20px); } to { opacity:1; transform: translate(-50%,0); } }
-          @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
-          input:focus { outline: none; border-color: ${gold} !important; }
-          select:focus { outline: none; border-color: ${gold} !important; }
-          select { appearance: auto; }
-          * { box-sizing: border-box; scrollbar-width: none; }
-          *::-webkit-scrollbar { display: none; }
-        `}</style>
-
-        {/* Header */}
-        <div style={{
-          padding: "16px 20px", display: "flex", alignItems: "center",
-          justifyContent: "space-between", borderBottom: `1px solid ${border}`,
-          position: "sticky", top: 0, background: darkBg, zIndex: 100,
-        }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <button onClick={() => { setScreen("login"); setRole(null); }}
-              style={{ background: "none", border: "none", color: textSub, cursor: "pointer", fontSize: 20, padding: 4 }}>
-              ←
-            </button>
-            <div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: gold, fontFamily: font }}>📦 DEPO PANELİ</div>
-              <div style={{ fontSize: 11, color: textSub, fontFamily: font }}>Yönetim & Kontrol</div>
-            </div>
-          </div>
-          <button onClick={() => { setShowAlerts(!showAlerts); if (!showAlerts) markAlertsRead(); }}
-            style={{
-              position: "relative", background: cardBg, border: `1px solid ${border}`,
-              borderRadius: 12, padding: "10px 12px", cursor: "pointer",
-            }}>
-            <span style={{ fontSize: 20 }}>🔔</span>
-            {unreadCount > 0 && (
-              <span style={{
-                position: "absolute", top: -6, right: -6,
-                background: orange, color: "#000", fontSize: 10, fontWeight: 700,
-                width: 20, height: 20, borderRadius: 10,
-                display: "flex", alignItems: "center", justifyContent: "center",
-              }}>{unreadCount}</span>
-            )}
-          </button>
-        </div>
-
-        {/* Alerts Panel */}
-        {showAlerts && (
-          <div style={{ padding: "12px 16px", background: cardBg2, borderBottom: `1px solid ${border}` }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: gold, fontFamily: font }}>🔔 Bildirimler</span>
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                {myAlerts.length > 0 && (
-                  <button onClick={clearMyAlerts} style={{ background: "none", border: "none", color: red, cursor: "pointer", fontSize: 11, fontFamily: font }}>Temizle</button>
-                )}
-                <button onClick={() => setShowAlerts(false)} style={{ background: "none", border: "none", color: textSub, cursor: "pointer", fontSize: 16 }}>✕</button>
-              </div>
-            </div>
-            {myAlerts.length === 0 ? (
-              <p style={{ fontSize: 12, color: textSub, textAlign: "center", padding: "12px 0", fontFamily: font }}>Bildirim yok</p>
-            ) : (
-              myAlerts.slice(0, 20).map(a => (
-                <div key={a.id} style={{
-                  padding: "8px 10px", background: a.read ? "transparent" : gold + "10",
-                  borderRadius: 8, marginBottom: 4, border: `1px solid ${a.read ? "transparent" : gold + "20"}`,
-                }}>
-                  <div style={{ fontSize: 12, color: textMain, fontFamily: font }}>{a.icon} {a.msg}</div>
-                  <div style={{ fontSize: 10, color: textSub, fontFamily: font, marginTop: 2 }}>
-                    {new Date(a.time).toLocaleDateString("tr-TR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        )}
-        <div style={{ display: "flex", gap: 10, padding: "16px" }}>
-          {[
-            { label: "Bekleyen", val: pending.length, color: orange, icon: "⏳" },
-            { label: "Onaylanan", val: approved.length, color: green, icon: "✅" },
-            { label: "Toplam", val: orders.length, color: gold, icon: "📊" },
-          ].map(s => (
-            <div key={s.label} style={{
-              flex: 1, padding: "14px 10px", background: cardBg,
-              borderRadius: 14, border: `1px solid ${border}`, textAlign: "center",
-            }}>
-              <div style={{ fontSize: 20 }}>{s.icon}</div>
-              <div style={{ fontSize: 22, fontWeight: 800, color: s.color, fontFamily: font }}>{s.val}</div>
-              <div style={{ fontSize: 11, color: textSub, fontFamily: font }}>{s.label}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Tabs */}
-        <div style={{ display: "flex", borderBottom: `1px solid ${border}`, margin: "0 16px" }}>
-          {[
-            ["pending", `⏳ Bekleyen (${pending.length})`],
-            ["approved", "✅ Onaylanan"],
-            ["products", "📋 Ürünler"],
-            ["settings", "⚙️ Ayarlar"],
-          ].map(([v, label]) => (
-            <button key={v} onClick={() => setDepoTab(v)}
-              style={{
-                flex: 1, padding: "12px 4px", background: "none",
-                border: "none", borderBottom: `3px solid ${depoTab === v ? gold : "transparent"}`,
-                color: depoTab === v ? gold : textSub,
-                fontWeight: 600, fontSize: 11, cursor: "pointer", fontFamily: font,
-              }}>{label}</button>
-          ))}
-        </div>
-
-        <div style={{ padding: "16px", paddingBottom: 100 }}>
-          {depoTab === "pending" && (
-            pending.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "60px 0", color: textSub }}>
-                <div style={{ fontSize: 48, marginBottom: 12 }}>✅</div>
-                <p>Bekleyen talep yok</p>
-              </div>
-            ) : (
-              pending.map(order => (
-                <DepoOrderCard key={order.id} order={order} onApprove={approveOrder} onReject={rejectOrder} />
-              ))
-            )
-          )}
-
-          {depoTab === "approved" && (
-            approved.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "60px 0", color: textSub }}>
-                <div style={{ fontSize: 48, marginBottom: 12 }}>📋</div>
-                <p>Henüz onaylanan talep yok</p>
-              </div>
-            ) : (
-              approved.map(order => (
-                <OrderCard key={order.id} order={order} isDepo={true} />
-              ))
-            )
-          )}
-
-          {depoTab === "products" && (
-            <div style={{ animation: "fadeUp .3s ease" }}>
-              {/* Add Product Form */}
-              <div style={{
-                padding: "16px", background: cardBg, borderRadius: 14,
-                border: `1px solid ${border}`, marginBottom: 16,
-              }}>
-                <h4 style={{ color: gold, fontSize: 14, fontWeight: 700, marginBottom: 14, fontFamily: font }}>
-                  ➕ Yeni Ürün Ekle
-                </h4>
-                <input placeholder="Ürün adı" value={newProd.name}
-                  onChange={e => setNewProd(p => ({ ...p, name: e.target.value }))}
-                  style={{
-                    width: "100%", padding: "12px 14px", borderRadius: 10,
-                    border: `1px solid ${border}`, background: darkBg,
-                    color: textMain, fontSize: 14, fontFamily: font,
-                    marginBottom: 10,
-                  }} />
-                <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-                  <div style={{ flex: 1 }}>
-                    <label style={{ fontSize: 11, color: textSub, fontFamily: font, marginBottom: 4, display: "block" }}>Birim</label>
-                    <select value={newProd.unit}
-                      onChange={e => setNewProd(p => ({ ...p, unit: e.target.value }))}
-                      style={{
-                        width: "100%", padding: "10px 12px", borderRadius: 10,
-                        border: `1px solid ${border}`, background: darkBg,
-                        color: textMain, fontSize: 13, fontFamily: font,
-                      }}>
-                      {UNIT_OPTIONS.map(u => <option key={u} value={u}>{u}</option>)}
-                    </select>
-                  </div>
-                  <div style={{ flex: 2 }}>
-                    <label style={{ fontSize: 11, color: textSub, fontFamily: font, marginBottom: 4, display: "block" }}>Kategori</label>
-                    <select value={newProd.category}
-                      onChange={e => setNewProd(p => ({ ...p, category: e.target.value }))}
-                      style={{
-                        width: "100%", padding: "10px 12px", borderRadius: 10,
-                        border: `1px solid ${border}`, background: darkBg,
-                        color: textMain, fontSize: 13, fontFamily: font,
-                      }}>
-                      {allCategories.map(c => <option key={c.name} value={c.name}>{c.emoji} {c.name}</option>)}
-                    </select>
-                  </div>
-                </div>
-                <button onClick={addProduct}
-                  style={{
-                    width: "100%", padding: "13px", borderRadius: 12,
-                    background: `linear-gradient(135deg, ${gold}, #c4912e)`,
-                    border: "none", color: "#000", fontSize: 14, fontWeight: 700,
-                    cursor: "pointer", fontFamily: font,
-                  }}>
-                  ➕ ÜRÜN EKLE
-                </button>
-              </div>
-
-              {/* Product Search */}
-              <div style={{ position: "relative", marginBottom: 12 }}>
-                <span style={{ position: "absolute", left: 14, top: 11, fontSize: 14, color: textSub }}>🔍</span>
-                <input placeholder="Ürün ara..." value={prodSearch}
-                  onChange={e => setProdSearch(e.target.value)}
-                  style={{
-                    width: "100%", padding: "11px 12px 11px 38px", borderRadius: 10,
-                    border: `1px solid ${border}`, background: cardBg,
-                    color: textMain, fontSize: 13, fontFamily: font,
-                  }} />
-              </div>
-
-              {/* Stats */}
-              <div style={{
-                display: "flex", gap: 8, marginBottom: 14,
-              }}>
-                <div style={{ flex: 1, padding: "10px", background: cardBg, borderRadius: 10, border: `1px solid ${border}`, textAlign: "center" }}>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: green, fontFamily: font }}>{products.length}</div>
-                  <div style={{ fontSize: 10, color: textSub, fontFamily: font }}>Aktif</div>
-                </div>
-                <div style={{ flex: 1, padding: "10px", background: cardBg, borderRadius: 10, border: `1px solid ${border}`, textAlign: "center", cursor: customProducts.length > 0 ? "pointer" : "default" }}
-                  onClick={() => customProducts.length > 0 && setShowCustom(!showCustom)}>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: gold, fontFamily: font }}>{customProducts.length}</div>
-                  <div style={{ fontSize: 10, color: textSub, fontFamily: font }}>Eklenen</div>
-                </div>
-                <div style={{ flex: 1, padding: "10px", background: cardBg, borderRadius: 10, border: `1px solid ${border}`, textAlign: "center", cursor: hiddenProducts.length > 0 ? "pointer" : "default" }}
-                  onClick={() => hiddenProducts.length > 0 && setShowHidden(!showHidden)}>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: hiddenProducts.length > 0 ? red : textSub, fontFamily: font }}>{hiddenProducts.length}</div>
-                  <div style={{ fontSize: 10, color: textSub, fontFamily: font }}>Kaldırılan</div>
-                </div>
-              </div>
-
-              {/* Custom Products Panel */}
-              {showCustom && customProducts.length > 0 && (
-                <div style={{
-                  padding: "14px", background: green + "08", borderRadius: 12,
-                  border: `1px solid ${green}25`, marginBottom: 14,
-                }}>
-                  <h4 style={{ color: green, fontSize: 12, fontWeight: 700, marginBottom: 10, fontFamily: font, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    <span>★ Eklenen Ürünler</span>
-                    <button onClick={() => setShowCustom(false)} style={{ background: "none", border: "none", color: textSub, cursor: "pointer", fontSize: 16 }}>✕</button>
-                  </h4>
-                  {customProducts.map((p, i) => (
-                    <div key={p.name} style={{
-                      display: "flex", alignItems: "center", justifyContent: "space-between",
-                      padding: "10px 12px", background: cardBg, borderRadius: 8,
-                      marginBottom: 4, border: `1px solid ${border}`,
-                    }}>
-                      <div>
-                        <div style={{ fontSize: 12, color: textMain, fontFamily: font, fontWeight: 500 }}>{p.name}</div>
-                        <div style={{ fontSize: 10, color: textSub, fontFamily: font }}>{p.emoji} {p.category} — {p.unit}</div>
-                      </div>
-                      <button onClick={() => setConfirmDelete(p.name)}
-                        style={{
-                          background: red + "15", border: `1px solid ${red}30`,
-                          borderRadius: 8, padding: "6px 10px", cursor: "pointer",
-                          color: red, fontSize: 12, fontFamily: font,
-                        }}>🗑</button>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Hidden Products (restore) */}
-              {showHidden && hiddenProducts.length > 0 && (
-                <div style={{
-                  padding: "14px", background: red + "08", borderRadius: 12,
-                  border: `1px solid ${red}25`, marginBottom: 14,
-                }}>
-                  <h4 style={{ color: red, fontSize: 12, fontWeight: 700, marginBottom: 10, fontFamily: font, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    <span>🗑 Kaldırılan Ürünler</span>
-                    <button onClick={() => setShowHidden(false)} style={{ background: "none", border: "none", color: textSub, cursor: "pointer", fontSize: 16 }}>✕</button>
-                  </h4>
-                  {hiddenProducts.map(name => {
-                    const base = BASE_PRODUCTS.find(p => p.name === name);
-                    return (
-                      <div key={name} style={{
-                        display: "flex", alignItems: "center", justifyContent: "space-between",
-                        padding: "10px 12px", background: cardBg, borderRadius: 8,
-                        marginBottom: 4, border: `1px solid ${border}`,
-                      }}>
-                        <div>
-                          <div style={{ fontSize: 12, color: textSub, fontFamily: font, textDecoration: "line-through" }}>{name}</div>
-                          <div style={{ fontSize: 10, color: textSub, fontFamily: font }}>{base && base.emoji} {base && base.category} — {base && base.unit}</div>
-                        </div>
-                        <button onClick={() => restoreProduct(name)}
-                          style={{
-                            background: green + "15", border: `1px solid ${green}30`,
-                            borderRadius: 8, padding: "6px 10px", cursor: "pointer",
-                            color: green, fontSize: 11, fontWeight: 600, fontFamily: font,
-                          }}>↩ Geri Al</button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* All Active Products */}
-              <div>
-                {confirmDelete && (
-                  <div style={{
-                    padding: "12px 14px", background: red + "15", borderRadius: 10,
-                    border: `1px solid ${red}40`, marginBottom: 10,
-                    display: "flex", alignItems: "center", justifyContent: "space-between",
-                  }}>
-                    <div style={{ fontSize: 12, color: textMain, fontFamily: font, flex: 1 }}>
-                      <strong>{confirmDelete}</strong> kaldırılsın mı?
-                    </div>
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <button onClick={() => removeProduct(confirmDelete)}
-                        style={{ padding: "6px 14px", borderRadius: 8, background: red, border: "none", color: "#fff", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: font }}>Evet</button>
-                      <button onClick={() => setConfirmDelete(null)}
-                        style={{ padding: "6px 14px", borderRadius: 8, background: "transparent", border: `1px solid ${border}`, color: textSub, fontSize: 12, cursor: "pointer", fontFamily: font }}>İptal</button>
-                    </div>
-                  </div>
-                )}
-                {(() => {
-                  const s = prodSearch.toLocaleLowerCase("tr");
-                  const list = s ? products.filter(p => p.name.toLocaleLowerCase("tr").includes(s)) : products;
-                  if (list.length === 0) return <p style={{ textAlign: "center", color: textSub, padding: 30, fontFamily: font }}>Ürün bulunamadı</p>;
-                  const grouped = {};
-                  list.forEach(p => {
-                    if (!grouped[p.category]) grouped[p.category] = [];
-                    grouped[p.category].push(p);
-                  });
-                  return Object.entries(grouped).map(([cat, items]) => (
-                    <div key={cat} style={{ marginBottom: 12 }}>
-                      <div style={{ fontSize: 12, fontWeight: 700, color: gold, marginBottom: 6, fontFamily: font, display: "flex", alignItems: "center", gap: 6 }}>
-                        <span>{items[0].emoji}</span> {cat}
-                        <span style={{ color: textSub, fontWeight: 400 }}>({items.length})</span>
-                      </div>
-                      {items.map(p => {
-                        const isCustom = !BASE_PRODUCTS.find(bp => bp.name === p.name);
-                        return (
-                          <div key={p.name} style={{
-                            display: "flex", alignItems: "center", justifyContent: "space-between",
-                            padding: "9px 12px", background: confirmDelete === p.name ? red + "10" : cardBg, borderRadius: 8,
-                            border: `1px solid ${isCustom ? green + "25" : border}`, marginBottom: 3,
-                          }}>
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ fontSize: 12, fontWeight: 500, color: textMain, fontFamily: font, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                                {isCustom && <span style={{ color: green, marginRight: 4, fontSize: 10 }}>★</span>}
-                                {p.name}
-                              </div>
-                              <div style={{ fontSize: 10, color: textSub, fontFamily: font }}>{p.unit}</div>
-                            </div>
-                            <button onClick={() => setConfirmDelete(p.name)}
-                              style={{ background: red + "10", border: `1px solid ${red}20`, borderRadius: 6, padding: "4px 8px", cursor: "pointer", color: red, fontSize: 12, fontFamily: font, flexShrink: 0 }}>✕</button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ));
-                })()}
-              </div>
-            </div>
-          )}
-
-          {depoTab === "settings" && (
-            <div style={{ animation: "fadeUp .3s ease" }}>
-              
-              {/* Export Section */}
-              <div style={{ padding: "16px", background: cardBg, borderRadius: 14, border: `1px solid ${border}`, marginBottom: 12 }}>
-                <h4 style={{ color: gold, fontSize: 14, fontWeight: 700, marginBottom: 12, fontFamily: font }}>📥 Excel'e Aktar</h4>
-                
-                {/* Quick Buttons */}
-                <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
-                  {[
-                    ["Bugün", 0],
-                    ["Son 7 Gün", 7],
-                    ["Son 30 Gün", 30],
-                    ["Tümü", -1],
-                  ].map(function(item) {
-                    var label = item[0];
-                    var days = item[1];
-                    return (
-                      <button key={label} onClick={function() {
-                        if (days === -1) {
-                          setExportDateFrom("");
-                          setExportDateTo("");
-                        } else {
-                          var now = new Date();
-                          var from = new Date(now);
-                          from.setDate(from.getDate() - days);
-                          setExportDateFrom(from.toISOString().slice(0, 10));
-                          setExportDateTo(now.toISOString().slice(0, 10));
-                        }
-                      }}
-                        style={{
-                          padding: "8px 14px", borderRadius: 8,
-                          border: `1px solid ${border}`, background: darkBg,
-                          color: textSub, fontSize: 12, cursor: "pointer", fontFamily: font,
-                        }}>{label}</button>
-                    );
-                  })}
-                </div>
-
-                {/* Date Inputs */}
-                <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-                  <div style={{ flex: 1 }}>
-                    <label style={{ fontSize: 11, color: textSub, fontFamily: font, display: "block", marginBottom: 4 }}>Başlangıç</label>
-                    <input type="date" value={exportDateFrom} onChange={e => setExportDateFrom(e.target.value)}
-                      style={{
-                        width: "100%", padding: "10px", borderRadius: 8,
-                        border: `1px solid ${border}`, background: darkBg,
-                        color: textMain, fontSize: 13, fontFamily: font,
-                        colorScheme: "dark",
-                      }} />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <label style={{ fontSize: 11, color: textSub, fontFamily: font, display: "block", marginBottom: 4 }}>Bitiş</label>
-                    <input type="date" value={exportDateTo} onChange={e => setExportDateTo(e.target.value)}
-                      style={{
-                        width: "100%", padding: "10px", borderRadius: 8,
-                        border: `1px solid ${border}`, background: darkBg,
-                        color: textMain, fontSize: 13, fontFamily: font,
-                        colorScheme: "dark",
-                      }} />
-                  </div>
-                </div>
-
-                <div style={{ fontSize: 11, color: textSub, marginBottom: 10, fontFamily: font }}>
-                  {exportDateFrom || exportDateTo ? 
-                    "📅 " + (exportDateFrom || "...") + " → " + (exportDateTo || "...") : 
-                    "📅 Tüm tarihler (filtre seçilmedi)"}
-                </div>
-
-                <button onClick={exportToCSV}
-                  style={{
-                    width: "100%", padding: "14px", borderRadius: 12,
-                    background: `linear-gradient(135deg, ${green}, #059669)`,
-                    border: "none", color: "#000", fontSize: 15, fontWeight: 700,
-                    cursor: "pointer", fontFamily: font,
-                    display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                  }}>
-                  📥 Excel'e Aktar
-                </button>
-              </div>
-
-              {!confirmReset ? (
-                <button onClick={() => setConfirmReset(true)}
-                  style={{
-                    width: "100%", padding: "16px", borderRadius: 14,
-                    background: "transparent", border: `2px solid ${red}`,
-                    color: red, fontSize: 15, fontWeight: 700,
-                    cursor: "pointer", fontFamily: font, marginBottom: 20,
-                    display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                  }}>
-                  🗑 Tüm Verileri Sıfırla
-                </button>
-              ) : (
-                <div style={{
-                  padding: "16px", background: red + "10", borderRadius: 14,
-                  border: `2px solid ${red}40`, marginBottom: 20,
-                }}>
-                  <p style={{ fontSize: 13, color: textMain, fontFamily: font, marginBottom: 12, textAlign: "center" }}>
-                    ⚠️ Tüm talepler ve bildirimler silinecek. Emin misiniz?
-                  </p>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <button onClick={resetData}
-                      style={{
-                        flex: 1, padding: "12px", borderRadius: 10,
-                        background: red, border: "none", color: "#fff",
-                        fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: font,
-                      }}>Evet, Sıfırla</button>
-                    <button onClick={() => setConfirmReset(false)}
-                      style={{
-                        flex: 1, padding: "12px", borderRadius: 10,
-                        background: "transparent", border: `1px solid ${border}`,
-                        color: textSub, fontSize: 14, cursor: "pointer", fontFamily: font,
-                      }}>İptal</button>
-                  </div>
-                </div>
-              )}
-
-              <div style={{ padding: "16px", background: cardBg, borderRadius: 14, border: `1px solid ${border}`, marginBottom: 12 }}>
-                <h4 style={{ color: gold, fontSize: 14, fontWeight: 700, marginBottom: 14, fontFamily: font }}>🔐 Giriş Bilgileri</h4>
-                {[...STORES, { id: "depo", name: "DEPO", icon: "📦", color: gold }].map(s => {
-                  const isEd = editingUser === s.id;
-                  return (
-                    <div key={s.id} style={{ padding: "12px", background: isEd ? `${gold}08` : darkBg, borderRadius: 10, border: `1px solid ${isEd ? gold + "30" : border}`, marginBottom: 8 }}>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: isEd ? 10 : 0 }}>
-                        <div>
-                          <span style={{ color: s.color, fontWeight: 700, fontSize: 13, fontFamily: font }}>{s.icon} {s.name}</span>
-                          {!isEd && <div style={{ fontSize: 12, color: textSub, marginTop: 2, fontFamily: font }}>{users[s.id].user} / {users[s.id].pass}</div>}
-                        </div>
-                        {!isEd && (
-                          <button onClick={() => { setEditingUser(s.id); setEditUser(users[s.id].user); setEditPass(users[s.id].pass); }}
-                            style={{ background: `${gold}15`, border: `1px solid ${gold}30`, borderRadius: 8, padding: "5px 10px", cursor: "pointer", color: gold, fontSize: 11, fontWeight: 600, fontFamily: font }}>
-                            ✏️ Düzenle
-                          </button>
-                        )}
-                      </div>
-                      {isEd && (
-                        <div>
-                          <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
-                            <input placeholder="Kullanıcı adı" value={editUser} onChange={e => setEditUser(e.target.value)}
-                              style={{ flex: 1, padding: "9px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: textMain, fontSize: 13, fontFamily: font }} />
-                            <input placeholder="Şifre" value={editPass} onChange={e => setEditPass(e.target.value)}
-                              style={{ flex: 1, padding: "9px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: textMain, fontSize: 13, fontFamily: font }} />
-                          </div>
-                          <div style={{ display: "flex", gap: 8 }}>
-                            <button onClick={() => updateUserCreds(s.id, editUser, editPass)}
-                              style={{ flex: 1, padding: "8px", borderRadius: 8, background: green, border: "none", color: "#000", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: font }}>✅ Kaydet</button>
-                            <button onClick={() => setEditingUser(null)}
-                              style={{ flex: 1, padding: "8px", borderRadius: 8, background: "transparent", border: `1px solid ${border}`, color: textSub, fontSize: 12, cursor: "pointer", fontFamily: font }}>İptal</button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div style={{
-                padding: "16px", background: cardBg2, borderRadius: 14,
-                border: `1px solid ${border}`,
-                fontSize: 12, color: textSub, lineHeight: 1.6,
-              }}>
-                <strong style={{ color: orange }}>⏰ Otomatik Sıfırlama:</strong><br />
-                Her ayın 5'inde veriler otomatik silinir. Silmeden önce Excel'e aktarın.
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  return null;
-}
-
-// ─── COMPONENTS ───
-
-function ProductCard({ p, idx, cart, add, remove, setQty }) {
-  const qty = cart[idx] || 0;
-  const [editing, setEditing] = useState(false);
-  const [tempVal, setTempVal] = useState("");
-  return (
-    <div style={{
-      display: "flex", alignItems: "center", justifyContent: "space-between",
-      padding: "12px 14px", background: qty > 0 ? "#1e2a1e" : cardBg,
-      borderRadius: 12, marginBottom: 6,
-      border: `1px solid ${qty > 0 ? green + "40" : border}`,
-      transition: "all .2s",
-    }}>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{
-          fontSize: 13, fontWeight: 600, color: textMain,
-          overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-        }}>{p.name}</div>
-        <div style={{ fontSize: 11, color: textSub, marginTop: 2 }}>{p.unit}</div>
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-        {qty > 0 && (
-          <>
-            <QtyButton onClick={() => remove(idx)} label="−" />
-            {editing ? (
-              <input type="number" value={tempVal}
-                autoFocus
-                onChange={e => setTempVal(e.target.value)}
-                onBlur={() => { var v = parseInt(tempVal); setQty(idx, v > 0 ? v : 0); setEditing(false); }}
-                onKeyDown={e => { if (e.key === "Enter") { var v = parseInt(tempVal); setQty(idx, v > 0 ? v : 0); setEditing(false); } }}
-                style={{
-                  width: 48, height: 32, textAlign: "center", borderRadius: 8,
-                  border: "1px solid " + gold, background: darkBg, color: green,
-                  fontSize: 15, fontWeight: 700, fontFamily: font,
-                }} />
-            ) : (
-              <span onClick={() => { setTempVal(String(qty)); setEditing(true); }}
-                style={{
-                  fontSize: 15, fontWeight: 700, minWidth: 32, textAlign: "center",
-                  color: green, cursor: "pointer", padding: "4px 2px",
-                  borderBottom: "1px dashed " + green + "50",
-                }}>{qty}</span>
-            )}
-          </>
-        )}
-        <QtyButton onClick={() => add(idx)} label="+" color={green} />
-      </div>
+        <Credit />
+      </form>
     </div>
   );
 }
+const Credit = () => <p style={{ marginTop: "auto", paddingTop: 10, fontSize: 14, color: T.muted, textAlign: "center" }}>Developed by Ömer Kızıldaş</p>;
 
-function CartItemRow({ item, add, remove, setQty }) {
-  const [editing, setEditing] = useState(false);
-  const [tempVal, setTempVal] = useState("");
+// ─── ORTAK EKRAN PARÇALARI ───
+function Shell({ sub, myAlerts, logout, offline, nav, children }) {
+  const [open, setOpen] = useState(false);
+  const unread = myAlerts.filter(a => !a.read).length;
+  const show = () => { setOpen(true); myAlerts.forEach(a => { if (!a.read) db().ref("alerts/" + a.id + "/read").set(true); }); };
+  const clear = () => { myAlerts.forEach(a => db().ref("alerts/" + a.id).remove()); setOpen(false); };
   return (
-    <div style={{
-      display: "flex", alignItems: "center", justifyContent: "space-between",
-      padding: "14px 16px", background: cardBg, borderRadius: 12,
-      marginBottom: 8, border: "1px solid " + border,
-    }}>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontSize: 14, fontWeight: 600 }}>{item.name}</div>
-        <div style={{ fontSize: 12, color: textSub }}>{item.unit}</div>
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <QtyButton onClick={() => remove(item.idx)} label="−" />
-        {editing ? (
-          <input type="number" value={tempVal}
-            autoFocus
-            onChange={e => setTempVal(e.target.value)}
-            onBlur={() => { var v = parseInt(tempVal); setQty(item.idx, v > 0 ? v : 0); setEditing(false); }}
-            onKeyDown={e => { if (e.key === "Enter") { var v = parseInt(tempVal); setQty(item.idx, v > 0 ? v : 0); setEditing(false); } }}
-            style={{
-              width: 52, height: 34, textAlign: "center", borderRadius: 8,
-              border: "1px solid " + gold, background: darkBg, color: green,
-              fontSize: 16, fontWeight: 700, fontFamily: font,
-            }} />
-        ) : (
-          <span onClick={() => { setTempVal(String(item.qty)); setEditing(true); }}
-            style={{
-              fontSize: 16, fontWeight: 700, minWidth: 34, textAlign: "center",
-              cursor: "pointer", padding: "4px 2px",
-              borderBottom: "1px dashed " + gold + "50",
-            }}>{item.qty}</span>
-        )}
-        <QtyButton onClick={() => add(item.idx)} label="+" color={green} />
-      </div>
-    </div>
-  );
-}
-
-function QtyButton({ onClick, label, color }) {
-  return (
-    <button onClick={onClick}
-      style={{
-        width: 34, height: 34, borderRadius: 10,
-        border: `1px solid ${color || border}`,
-        background: color ? color + "15" : "transparent",
-        color: color || textSub, fontSize: 18, fontWeight: 700,
-        cursor: "pointer", display: "flex", alignItems: "center",
-        justifyContent: "center", fontFamily: font,
-        transition: "all .15s",
-      }}>
-      {label}
-    </button>
-  );
-}
-
-function OrderCard({ order, isDepo }) {
-  const [expanded, setExpanded] = useState(false);
-  const date = new Date(order.date).toLocaleDateString("tr-TR", {
-    day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit",
-  });
-  const storeInfo = STORES.find(s => s.id === order.store);
-
-  return (
-    <div style={{
-      background: cardBg, borderRadius: 14, border: `1px solid ${border}`,
-      marginBottom: 10, overflow: "hidden",
-    }}>
-      <button onClick={() => setExpanded(!expanded)}
-        style={{
-          width: "100%", padding: "14px 16px", background: "none",
-          border: "none", cursor: "pointer", display: "flex",
-          alignItems: "center", justifyContent: "space-between",
-          textAlign: "left",
-        }}>
-        <div>
-          {isDepo && (
-            <div style={{ fontSize: 13, fontWeight: 700, color: (storeInfo && storeInfo.color) || gold, marginBottom: 4, fontFamily: font }}>
-              {(storeInfo && storeInfo.icon)} {order.storeName}
-            </div>
-          )}
-          <div style={{ fontSize: 12, color: textSub, fontFamily: font }}>{date}</div>
-          <div style={{ fontSize: 12, color: textSub, fontFamily: font, marginTop: 2 }}>
-            {order.items.length} ürün
-          </div>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{
-            padding: "4px 10px", borderRadius: 8, fontSize: 11, fontWeight: 600,
-            background: order.status === "approved" ? green + "20" : order.status === "rejected" ? red + "20" : orange + "20",
-            color: order.status === "approved" ? green : order.status === "rejected" ? red : orange,
-            fontFamily: font,
-          }}>
-            {order.status === "approved" ? "✅ Onaylandı" : order.status === "rejected" ? "❌ Reddedildi" : "⏳ Bekliyor"}
-          </span>
-          <span style={{ color: textSub, fontSize: 14, transform: expanded ? "rotate(180deg)" : "none", transition: "transform .2s" }}>▼</span>
-        </div>
-      </button>
-      {expanded && (
-        <div style={{ padding: "0 16px 14px", borderTop: `1px solid ${border}` }}>
-          {order.items.map((item, i) => (
-            <div key={i} style={{
-              display: "flex", justifyContent: "space-between",
-              padding: "8px 0", borderBottom: i < order.items.length - 1 ? `1px solid ${border}` : "none",
-              fontSize: 13,
-            }}>
-              <span style={{ color: textMain }}>{item.name}</span>
-              <span style={{ color: green, fontWeight: 600 }}>
-                {item.qty} {item.unit}
-                {item.originalQty && item.originalQty !== item.qty && (
-                  <span style={{ color: orange, fontSize: 10, marginLeft: 4 }}>(talep: {item.originalQty})</span>
-                )}
-              </span>
-            </div>
-          ))}
-          {order.removedItems && order.removedItems.length > 0 && (
-            <>
-              <div style={{ fontSize: 11, color: red, fontWeight: 600, marginTop: 10, marginBottom: 6 }}>
-                ❌ Stokta Olmayan Ürünler:
-              </div>
-              {order.removedItems.map((item, i) => (
-                <div key={i} style={{
-                  display: "flex", justifyContent: "space-between",
-                  padding: "6px 0", fontSize: 13, opacity: 0.5,
-                  textDecoration: "line-through",
-                }}>
-                  <span style={{ color: red }}>{item.name}</span>
-                  <span style={{ color: textSub }}>{item.qty} {item.unit}</span>
+    <div style={{ ...page, paddingBottom: `calc(${NAV_HEIGHT} + 28px)` }}>
+      <div aria-hidden="true" style={{ position: "fixed", top: 0, left: 0, right: 0, height: SAFE_TOP, background: T.bg, zIndex: 60 }} />
+      <Header sub={sub} left={<IconButton name="exit" label="Çıkış yap" color={T.muted} onClick={logout} />}
+        right={<IconButton name="bell" label={unread ? `Bildirimler, ${unread} yeni` : "Bildirimler"} badge={unread} onClick={show} />} />
+      {offline}
+      {children}
+      {nav}
+      {open && (
+        <Sheet title="Bildirimler" onClose={() => setOpen(false)}>
+          {myAlerts.length === 0 ? <Empty>Bildirim yok.</Empty> : <>
+            <div>
+              {myAlerts.slice(0, 20).map((a, i) => (
+                <div key={a.id} style={{ padding: "13px 0", borderTop: i ? `1px solid ${T.line}` : 0, display: "flex", flexDirection: "column", gap: 3 }}>
+                  <span style={{ fontSize: 17, lineHeight: 1.35, fontWeight: 600 }}>{a.msg.replace(/[\s!]*[✅❌]+\s*$/u, "")}</span>
+                  <Small>{fmtDate(a.time)}</Small>
                 </div>
               ))}
-            </>
-          )}
-        </div>
+            </div>
+            <Button kind="quiet" onClick={clear}>Bildirimleri temizle</Button>
+          </>}
+        </Sheet>
       )}
     </div>
   );
 }
 
-function DepoOrderCard({ order, onApprove, onReject }) {
-  const [expanded, setExpanded] = useState(false);
-  const [adjustedQtys, setAdjustedQtys] = useState({});
-  const [editingItem, setEditingItem] = useState(null);
-  const [tempVal, setTempVal] = useState("");
-  const storeInfo = STORES.find(s => s.id === order.store);
-  const date = new Date(order.date).toLocaleDateString("tr-TR", {
-    day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit",
-  });
+// Arama + kategori şeridi + kategoriye göre gruplanmış ürün listesi
+function ProductBrowser({ products, categories, renderRow, empty, children }) {
+  const [search, setSearch] = useState("");
+  const [cat, setCat] = useState(null);
+  const [picker, setPicker] = useState(false);
+  const chip = useRef(null), top = useRef(null);
+  const counts = useMemo(() => { const c = {}; products.forEach(p => { c[p.category] = (c[p.category] || 0) + 1; }); return c; }, [products]);
+  const shown = categories.filter(c => counts[c]);
+  const active = !search && cat && counts[cat] ? cat : null;
+  useEffect(() => { if (chip.current) chip.current.scrollIntoView({ inline: "center", block: "nearest" }); }, [active]);
+  const pick = c => {
+    setCat(c); setPicker(false);
+    if (top.current && top.current.getBoundingClientRect().top < 0) window.scrollTo(0, top.current.offsetTop);
+  };
+  const list = useMemo(() => {
+    const s = lower(search.trim());
+    return products.filter(p => (s ? lower(p.name).includes(s) : !active || p.category === active));
+  }, [products, search, active]);
+  return (
+    <>
+      <div ref={top} />
+      <div style={{ position: "sticky", top: SAFE_TOP, zIndex: 50, background: T.bg, padding: `10px 0 12px`, display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ padding: "0 20px" }}><SearchBox value={search} onChange={setSearch} /></div>
+        {!search && (
+          <div className="strip" style={{ display: "flex", gap: 8, padding: "0 20px", overflowX: "auto" }}>
+            <Chip onClick={() => setPicker(true)}><span style={{ display: "flex", alignItems: "center", gap: 8 }}><Icon name="grid" size={18} width={2} />Kategoriler</span></Chip>
+            <Chip on={!active} chipRef={!active ? chip : null} onClick={() => pick(null)}>Tümü</Chip>
+            {shown.map(c => <Chip key={c} on={active === c} chipRef={active === c ? chip : null} onClick={() => pick(c)}>{catLabel(c)}</Chip>)}
+          </div>
+        )}
+      </div>
+      <div style={{ padding: "0 20px" }}>
+        {children}
+        {list.length === 0 ? <Empty>{search ? "Aramana uyan ürün yok." : empty}</Empty> : groupByCategory(list).map(([c, items]) => (
+          <section key={c} style={{ marginBottom: 26 }}>
+            <H2 right={<Small>{items.length} ürün</Small>}>{catLabel(c)}</H2>
+            <div style={{ marginTop: 6 }}>{items.map((p, i) => <div key={p.name} style={{ borderTop: i ? `1px solid ${T.line}` : 0 }}>{renderRow(p)}</div>)}</div>
+          </section>
+        ))}
+      </div>
+      {picker && (
+        <Sheet title="Kategoriler" onClose={() => setPicker(false)}>
+          <div>
+            {[[null, "Tümü", products.length], ...shown.map(c => [c, catLabel(c), counts[c]])].map(([c, l, n], i) => (
+              <button key={l} type="button" onClick={() => pick(c)} style={{ width: "100%", minHeight: 52, border: 0, borderTop: i ? `1px solid ${T.line}` : 0, background: "transparent", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, fontFamily: BODY, fontSize: 17, fontWeight: active === c ? 700 : 500, color: active === c ? T.orangeText : T.text, textAlign: "left", padding: 0, cursor: "pointer" }}>{l}<Small>{n}</Small></button>
+            ))}
+          </div>
+        </Sheet>
+      )}
+    </>
+  );
+}
+const Row = ({ name, sub, children, onClick }) => {
+  const text = <>
+    <span style={{ display: "block", fontSize: 17, fontWeight: 600, lineHeight: 1.25, overflowWrap: "anywhere" }}>{name}</span>
+    <Small style={{ display: "block", marginTop: 2 }}>{sub}</Small>
+  </>;
+  return (
+    <div style={{ minHeight: 66, display: "flex", alignItems: "center", gap: 12, padding: "9px 0", boxSizing: "border-box" }}>
+      {onClick ? <button type="button" onClick={onClick} style={{ flex: 1, minWidth: 0, minHeight: 44, border: 0, background: "transparent", color: T.text, fontFamily: BODY, textAlign: "left", padding: 0, cursor: "pointer" }}>{text}</button>
+        : <div style={{ flex: 1, minWidth: 0 }}>{text}</div>}
+      {children}
+    </div>
+  );
+};
 
-  const getQty = (name, originalQty) => adjustedQtys.hasOwnProperty(name) ? adjustedQtys[name] : originalQty;
-  const setItemQty = (name, qty) => setAdjustedQtys(prev => ({ ...prev, [name]: Math.max(0, qty) }));
+const STATUS = { approved: ["Onaylandı", T.green, T.greenBg], rejected: ["Reddedildi", T.red, T.redBg], pending: ["Bekliyor", T.gold, T.goldBg] };
+function OrderCard({ order, showStore }) {
+  const [open, setOpen] = useState(false);
+  const [label, color, bg] = STATUS[order.status] || STATUS.pending;
+  const removed = order.removedItems || [];
+  const line = (item, i, out) => (
+    <div key={(out ? "x" : "") + item.name + i} style={{ display: "flex", justifyContent: "space-between", gap: 14, padding: "11px 0", borderTop: `1px solid ${T.line}`, fontSize: 16, lineHeight: 1.3, color: out ? T.muted : T.text }}>
+      <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{item.name}</span>
+      <span style={{ flex: "none", textAlign: "right" }}>
+        <strong style={{ fontWeight: 700 }}>{out ? "Verilmedi" : `${fmtNum(item.qty)} ${item.unit}`}</strong>
+        {(out || (item.originalQty && item.originalQty !== item.qty)) && <Small style={{ display: "block" }}>Talep: {fmtNum(out ? item.qty : item.originalQty)} {item.unit}</Small>}
+      </span>
+    </div>
+  );
+  return (
+    <section style={{ background: T.sheet, borderRadius: 20, marginBottom: 10 }}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} style={{ width: "100%", minHeight: 76, border: 0, background: "transparent", color: T.text, fontFamily: BODY, display: "flex", alignItems: "center", gap: 12, padding: "13px 16px", textAlign: "left", cursor: "pointer" }}>
+        {showStore && <Logo id={order.store} w={64} h={42} />}
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "block", fontSize: 17, fontWeight: 700 }}>{fmtDate(order.date)}</span>
+          <Small>{order.items.length + removed.length} ürün</Small>
+        </span>
+        <span style={{ flex: "none", fontSize: 15, fontWeight: 700, color, background: bg, borderRadius: 10, padding: "6px 11px" }}>{label}</span>
+        <Icon name="down" size={18} width={2} color={T.muted} style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform .2s" }} />
+      </button>
+      {open && <div style={{ padding: "0 16px 8px" }}>{order.items.map((it, i) => line(it, i))}{removed.map((it, i) => line(it, i, true))}</div>}
+    </section>
+  );
+}
+function OrderList({ orders, showStore, empty }) {
+  const [limit, setLimit] = useState(30);
+  if (!orders.length) return <Empty>{empty}</Empty>;
+  return <>
+    {orders.slice(0, limit).map(o => <OrderCard key={o.id} order={o} showStore={showStore} />)}
+    {orders.length > limit && <Button kind="quiet" onClick={() => setLimit(limit + 30)}>Daha eskileri göster</Button>}
+  </>;
+}
+const newestFirst = list => [...list].sort((a, b) => (a.date < b.date ? 1 : -1));
 
-  var totalApproved = 0;
-  var totalChanged = 0;
-  order.items.forEach(item => {
-    var q = getQty(item.name, item.qty);
-    if (q > 0) totalApproved++;
-    if (q !== item.qty) totalChanged++;
-  });
+// ─── MAĞAZA ───
+function StoreApp({ store, orders, products, categories, notify, myAlerts, logout, offline }) {
+  const [tab, setTab] = useState("shop");
+  const [cart, setCart] = useState({}); // ürün adı → miktar
+  const [sending, setSending] = useState(false);
+  const go = t => { setTab(t); window.scrollTo(0, 0); };
+  const setQty = (name, q) => setCart(c => { const n = { ...c }; if (q > 0) n[name] = q; else delete n[name]; return n; });
+  const items = products.filter(p => cart[p.name]);
+  const mine = useMemo(() => newestFirst(orders.filter(o => o.store === store.id)), [orders, store]);
+
+  const submit = async () => {
+    if (!items.length || sending) return;
+    setSending(true);
+    const id = newId();
+    try {
+      await db().ref("orders/" + id).set({
+        id, store: store.id, storeName: store.name, date: new Date().toISOString(), status: "pending",
+        items: items.map(p => ({ name: p.name, unit: p.unit, qty: cart[p.name], category: p.category })),
+      });
+      sendAlert("depo", store.name + " yeni ürün talebi gönderdi (" + items.length + " ürün)");
+      setCart({}); go("orders"); notify("Talep gönderildi");
+    } catch (e) { notify("Talep gönderilemedi. Tekrar deneyin.", "error"); }
+    setSending(false);
+  };
 
   return (
-    <div style={{
-      background: cardBg, borderRadius: 14,
-      border: "2px solid " + orange + "30", marginBottom: 12,
-      overflow: "hidden",
-    }}>
-      <button onClick={() => setExpanded(!expanded)}
-        style={{
-          width: "100%", padding: "16px", background: "none",
-          border: "none", cursor: "pointer", display: "flex",
-          alignItems: "center", justifyContent: "space-between",
-          textAlign: "left",
-        }}>
-        <div>
-          <div style={{ fontSize: 15, fontWeight: 700, color: (storeInfo && storeInfo.color) || gold, fontFamily: font }}>
-            {(storeInfo && storeInfo.icon)} {order.storeName}
+    <Shell sub={store.title} myAlerts={myAlerts} logout={logout} offline={offline}
+      nav={<Nav label="Mağaza menüsü" value={tab} onChange={go} items={[["shop", "Ürünler", "list"], ["cart", "Sepet", "cart", items.length, true], ["orders", "Taleplerim", "clip"]]} />}>
+      {tab === "shop" && <main>
+        <div style={{ padding: "0 20px" }}><Title>Ürünler</Title></div>
+        <ProductBrowser products={products} categories={categories} empty="Ürün yok." renderRow={p => (
+          <Row name={p.name} sub={p.unit}>
+            {cart[p.name] ? <Stepper name={p.name} value={cart[p.name]} onChange={q => setQty(p.name, q)} />
+              : <StepButton name="plus" label={`${p.name} sepete ekle`} onClick={() => setQty(p.name, 1)} />}
+          </Row>
+        )} />
+      </main>}
+      {tab === "cart" && <main style={{ padding: "0 20px" }}>
+        <Title right={items.length > 0 && <Small>{items.length} ürün</Small>}>Sepet</Title>
+        {!items.length ? <><Empty>Sepette ürün yok.</Empty><Button kind="quiet" onClick={() => go("shop")}>Ürünlere git</Button></> : <>
+          <div style={{ margin: "8px 0 20px" }}>
+            {items.map((p, i) => <div key={p.name} style={{ borderTop: i ? `1px solid ${T.line}` : 0 }}><Row name={p.name} sub={p.unit}><Stepper name={p.name} value={cart[p.name]} onChange={q => setQty(p.name, q)} /></Row></div>)}
           </div>
-          <div style={{ fontSize: 12, color: textSub, fontFamily: font, marginTop: 4 }}>
-            {date} — {order.items.length} ürün
-          </div>
-        </div>
-        <span style={{
-          color: textSub, fontSize: 16,
-          transform: expanded ? "rotate(180deg)" : "none",
-          transition: "transform .2s",
-        }}>▼</span>
-      </button>
+          <Button onClick={submit} disabled={sending}>{sending ? "Gönderiliyor..." : "Talebi gönder"}</Button>
+        </>}
+      </main>}
+      {tab === "orders" && <main style={{ padding: "0 20px" }}>
+        <Title>Taleplerim</Title>
+        <div style={{ marginTop: 14 }}><OrderList orders={mine} empty="Henüz talep yok." /></div>
+      </main>}
+    </Shell>
+  );
+}
 
-      {expanded && (
-        <div style={{ padding: "0 16px 16px", borderTop: "1px solid " + border }}>
-          <p style={{ fontSize: 11, color: textSub, margin: "10px 0 8px", fontFamily: font }}>
-            Miktarı değiştirmek için rakama dokunun. 0 yaparsanız ürün iptal olur:
-          </p>
-          {order.items.map((item, i) => {
-            var currentQty = getQty(item.name, item.qty);
-            var isRemoved = currentQty === 0;
-            var isChanged = currentQty !== item.qty;
-            var isEditing = editingItem === item.name;
+// ─── DEPO ───
+function DepoApp({ orders, products, categories, stock, users, customProducts, hiddenProducts, notify, myAlerts, logout, offline }) {
+  const [tab, setTab] = useState("orders");
+  const [visit, setVisit] = useState(0);
+  const go = t => { setTab(t); setVisit(v => v + 1); window.scrollTo(0, 0); };
+  const pending = useMemo(() => newestFirst(orders.filter(o => o.status === "pending")).reverse(), [orders]);
+  return (
+    <Shell sub="Depo" myAlerts={myAlerts} logout={logout} offline={offline}
+      nav={<Nav label="Depo menüsü" value={tab} onChange={go} items={[["orders", "Talepler", "clip", pending.length], ["stock", "Stok", "box"], ["products", "Ürünler", "list"], ["settings", "Ayarlar", "gear"]]} />}>
+      {tab === "orders" && <DepoOrders key={visit} orders={orders} pending={pending} stock={stock} notify={notify} />}
+      {tab === "stock" && <DepoStock key={visit} products={products} categories={categories} stock={stock} orders={orders} notify={notify} />}
+      {tab === "products" && <DepoProducts key={visit} {...{ products, categories, customProducts, hiddenProducts, notify }} />}
+      {tab === "settings" && <DepoSettings key={visit} orders={orders} users={users} notify={notify} />}
+    </Shell>
+  );
+}
+
+function DepoOrders({ orders, pending, stock, notify }) {
+  const [view, setView] = useState("pending");
+  const approved = useMemo(() => newestFirst(orders.filter(o => o.status === "approved")), [orders]);
+  const rejected = useMemo(() => newestFirst(orders.filter(o => o.status === "rejected")), [orders]);
+
+  // Talep ve stok tek seferde yazılır. decisionId kuralı aynı talebin iki cihazdan iki kez onaylanıp stoktan iki kez düşmesini engeller.
+  const decide = async (order, changes, alertText, done) => {
+    const update = { [`orders/${order.id}/decisionId`]: newId() };
+    Object.keys(changes).forEach(k => { update[k] = changes[k]; });
+    try {
+      await db().ref().update(update);
+      sendAlert(order.store, alertText);
+      notify(done);
+    } catch (e) {
+      console.error(e);
+      notify(String(e && e.code).includes("PERMISSION") ? "Bu talep başka bir cihazda sonuçlandırılmış." : "İşlem kaydedilemedi. Tekrar deneyin.", "error");
+    }
+  };
+  const approve = (order, qtyOf) => {
+    const items = [], removed = [], o = `orders/${order.id}/`, changes = {};
+    let deducted = 0;
+    order.items.forEach(it => {
+      const qty = qtyOf(it);
+      if (!(qty > 0)) { removed.push(it); return; }
+      items.push({ name: it.name, unit: it.unit, qty, category: it.category || "", originalQty: it.qty });
+      const key = stockKey(it.name);
+      if (stock[key]) { changes[`stock/${key}/qty`] = inc(-qty); changes[`stock/${key}/updatedAt`] = Date.now(); deducted++; }
+    });
+    changes[o + "status"] = "approved"; changes[o + "approvedDate"] = new Date().toISOString();
+    changes[o + "items"] = items; changes[o + "removedItems"] = removed;
+    return decide(order, changes, "Ürün talebiniz onaylandı", deducted ? "Talep onaylandı, stoktan düşüldü" : "Talep onaylandı");
+  };
+  const reject = order => {
+    const o = `orders/${order.id}/`;
+    return decide(order, { [o + "status"]: "rejected", [o + "rejectedDate"]: new Date().toISOString() }, "Ürün talebiniz reddedildi", "Talep reddedildi");
+  };
+
+  return (
+    <main style={{ padding: "0 20px" }}>
+      <Title>Talepler</Title>
+      <div style={{ margin: "12px 0 18px" }}>
+        <Segmented label="Talep durumu" value={view} onChange={setView} options={[["pending", "Bekleyen", pending.length], ["approved", "Onaylanan"], ["rejected", "Reddedilen"]]} />
+      </div>
+      {view === "pending" && (pending.length ? pending.map((o, i) => <PendingCard key={o.id} order={o} stock={stock} startOpen={i === 0} onApprove={approve} onReject={reject} />) : <Empty>Bekleyen talep yok.</Empty>)}
+      {view === "approved" && <OrderList key="a" orders={approved} showStore empty="Onaylanan talep yok." />}
+      {view === "rejected" && <OrderList key="r" orders={rejected} showStore empty="Reddedilen talep yok." />}
+    </main>
+  );
+}
+
+function PendingCard({ order, stock, startOpen, onApprove, onReject }) {
+  const [open, setOpen] = useState(startOpen);
+  const [edited, setEdited] = useState({});
+  const qtyOf = it => (edited[it.name] === undefined ? it.qty : edited[it.name]);
+  const set = (it, q) => setEdited(e => ({ ...e, [it.name]: q }));
+  const have = it => { const s = stock[stockKey(it.name)]; return s ? s.qty || 0 : null; };
+  const short = order.items.filter(it => have(it) !== null && qtyOf(it) > 0 && qtyOf(it) > have(it));
+  const given = order.items.filter(it => qtyOf(it) > 0).length;
+  const store = STORES.find(s => s.id === order.store);
+  return (
+    <section style={{ background: T.sheet, borderRadius: 24, marginBottom: 12 }}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} style={{ width: "100%", minHeight: 82, border: 0, background: "transparent", color: T.text, fontFamily: BODY, display: "flex", alignItems: "center", gap: 14, padding: "15px 18px", textAlign: "left", cursor: "pointer" }}>
+        <Logo id={order.store} />
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "block", fontFamily: HEAD, fontWeight: 800, fontSize: 22, lineHeight: 1.15 }}>{store ? store.title : order.storeName}</span>
+          <Small>{fmtDate(order.date)}, {order.items.length} ürün</Small>
+        </span>
+        <Icon name="down" size={20} width={2} color={T.muted} style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform .2s" }} />
+      </button>
+      {open && (
+        <div style={{ padding: "0 18px 18px" }}>
+          {order.items.map(it => {
+            const q = qtyOf(it), h = have(it), lack = h !== null && q > 0 && q > h;
             return (
-              <div key={i} style={{
-                display: "flex", justifyContent: "space-between",
-                alignItems: "center", padding: "10px 12px",
-                background: isRemoved ? red + "15" : isChanged ? orange + "10" : "transparent",
-                borderRadius: 8, border: "1px solid " + (isRemoved ? red + "40" : isChanged ? orange + "30" : "transparent"),
-                marginBottom: 4, opacity: isRemoved ? 0.5 : 1,
-                transition: "all .15s",
-              }}>
+              <div key={it.name} style={{ borderTop: `1px solid ${T.line}`, padding: "11px 0", display: "flex", alignItems: "center", gap: 10 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{
-                    fontSize: 13, color: isRemoved ? red : textMain, fontFamily: font,
-                    textDecoration: isRemoved ? "line-through" : "none",
-                  }}>
-                    {isRemoved ? "❌ " : ""}{item.name}
-                  </span>
-                  {isChanged && !isRemoved && (
-                    <span style={{ fontSize: 10, color: orange, marginLeft: 6, fontFamily: font }}>
-                      ({item.qty}→{currentQty})
-                    </span>
-                  )}
+                  <span style={{ display: "block", fontSize: 17, fontWeight: 600, lineHeight: 1.25, overflowWrap: "anywhere", color: q > 0 ? T.text : T.muted }}>{it.name}</span>
+                  <Small style={{ display: "block", marginTop: 2 }}>{q === it.qty ? it.unit : `${it.unit}, talep ${fmtNum(it.qty)}`}</Small>
+                  {h === null ? null : lack
+                    ? <Small color={T.red} style={{ display: "block", fontWeight: 600 }}>Stok {fmtNum(h)}, yetersiz</Small>
+                    : <Small color={T.green} style={{ display: "block" }}>Stok {fmtNum(h)}{q > 0 ? `, kalacak ${fmtNum(h - q)}` : ""}</Small>}
+                  {lack && <TextButton onClick={() => set(it, Math.max(0, Math.floor(h)))} style={{ fontSize: 15, minHeight: 36 }}>{h >= 1 ? `Eldeki ${fmtNum(Math.floor(h))} ${it.unit} verilsin` : "Bu ürün verilmesin"}</TextButton>}
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
-                  <button onClick={() => setItemQty(item.name, currentQty - 1)}
-                    style={{ width: 28, height: 28, borderRadius: 7, border: "1px solid " + border, background: "transparent", color: textSub, fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: font }}>−</button>
-                  {isEditing ? (
-                    <input type="number" value={tempVal}
-                      autoFocus
-                      onChange={e => setTempVal(e.target.value)}
-                      onBlur={() => { var v = parseInt(tempVal); setItemQty(item.name, v >= 0 ? v : 0); setEditingItem(null); }}
-                      onKeyDown={e => { if (e.key === "Enter") { var v = parseInt(tempVal); setItemQty(item.name, v >= 0 ? v : 0); setEditingItem(null); } }}
-                      style={{
-                        width: 44, height: 28, textAlign: "center", borderRadius: 6,
-                        border: "1px solid " + gold, background: darkBg, color: green,
-                        fontSize: 13, fontWeight: 700, fontFamily: font,
-                      }} />
-                  ) : (
-                    <span onClick={() => { setTempVal(String(currentQty)); setEditingItem(item.name); }}
-                      style={{
-                        fontSize: 13, fontWeight: 600, minWidth: 32, textAlign: "center",
-                        color: isRemoved ? red : green, cursor: "pointer", padding: "2px 4px",
-                        borderBottom: "1px dashed " + gold + "40", fontFamily: font,
-                      }}>{currentQty} {item.unit}</span>
-                  )}
-                  <button onClick={() => setItemQty(item.name, currentQty + 1)}
-                    style={{ width: 28, height: 28, borderRadius: 7, border: "1px solid " + green + "40", background: green + "10", color: green, fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: font }}>+</button>
-                </div>
+                <Stepper name={it.name} value={q} onChange={v => set(it, v)} />
               </div>
             );
           })}
-
-          <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-            <button onClick={() => onApprove(order.id, adjustedQtys)}
-              style={{
-                flex: 2, padding: "14px", borderRadius: 12,
-                background: "linear-gradient(135deg, " + green + ", #059669)",
-                border: "none", color: "#000", fontSize: 14, fontWeight: 700,
-                cursor: "pointer", fontFamily: font,
-              }}>
-              ✅ ONAYLA {totalChanged > 0 ? "(" + totalApproved + "/" + order.items.length + ")" : ""}
-            </button>
-            <button onClick={() => onReject(order.id)}
-              style={{
-                flex: 1, padding: "14px", borderRadius: 12,
-                background: "transparent", border: "2px solid " + red,
-                color: red, fontSize: 14, fontWeight: 700,
-                cursor: "pointer", fontFamily: font,
-              }}>
-              ❌ REDDET
-            </button>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
+            {short.length > 0 && <Message tone="warn">{short.length} üründe stok yetersiz. Bu miktarlarla onaylanırsa stok eksiye düşer.</Message>}
+            <Button disabled={!given} onClick={() => onApprove(order, qtyOf)}>{given === order.items.length ? "Onayla" : `Onayla (${given}/${order.items.length} ürün)`}</Button>
+            <ConfirmButton ask="Reddetmek için tekrar dokun" onConfirm={() => onReject(order)}>Talebi reddet</ConfirmButton>
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+// ─── STOK ───
+function DepoStock({ products, categories, stock, orders, notify }) {
+  const [filter, setFilter] = useState("all");
+  const [openName, setOpenName] = useState(null);
+  const qtyOf = p => { const s = stock[stockKey(p.name)]; return s ? s.qty || 0 : null; };
+  const out = products.filter(p => { const q = qtyOf(p); return q !== null && q <= 0; });
+  const missing = products.filter(p => qtyOf(p) === null);
+  // Miktar yazılınca ürün listeden o anda kaybolmasın: süzgeç açıldığı andaki liste korunur
+  const [frozen, setFrozen] = useState(null);
+  const choose = f => { setFilter(f); setFrozen(f === "all" ? null : new Set((f === "out" ? out : missing).map(p => p.name))); window.scrollTo(0, 0); };
+  const list = useMemo(() => (frozen ? products.filter(p => frozen.has(p.name)) : products), [products, frozen]);
+  const open = products.find(p => p.name === openName);
+  const fail = () => notify("Stok kaydedilemedi. Tekrar deneyin.", "error");
+  const setStockQty = (p, qty) => db().ref("stock/" + stockKey(p.name)).set({ name: p.name, qty, updatedAt: Date.now() }).catch(fail);
+  const addStock = (p, qty) => db().ref("stock/" + stockKey(p.name)).update({ name: p.name, qty: inc(qty), updatedAt: Date.now() }).catch(fail);
+  return (
+    <main>
+      <div style={{ padding: "0 20px" }}>
+        <Title right={<Small>{products.length - missing.length} / {products.length} ürün girildi</Small>}>Stok</Title>
+        <div style={{ marginTop: 12 }}><Segmented label="Stok süzgeci" value={filter} onChange={choose} options={[["all", "Tümü"], ["out", "Tükenen", out.length], ["missing", "Girilmeyen", missing.length]]} /></div>
+      </div>
+      <ProductBrowser products={list} categories={categories} empty={filter === "out" ? "Tükenen ürün yok." : "Tüm ürünlerin stoğu girildi."} renderRow={p => {
+        const q = qtyOf(p);
+        return (
+          <Row name={p.name} onClick={() => setOpenName(p.name)}
+            sub={q === null ? p.unit : q < 0 ? <span style={{ color: T.red, fontWeight: 600 }}>{p.unit}, eksi stok</span> : q === 0 ? <span style={{ color: T.gold, fontWeight: 600 }}>{p.unit}, tükendi</span> : p.unit}>
+            <NumberBox decimal chain="stok" label={`${p.name} stok miktarı`} value={q} placeholder="–" width={86} color={q < 0 ? T.red : q === 0 ? T.gold : T.text} onCommit={v => setStockQty(p, v)} />
+          </Row>
+        );
+      }} />
+      {open && <StockSheet product={open} qty={qtyOf(open)} orders={orders} onClose={() => setOpenName(null)}
+        onSet={v => { setStockQty(open, v); notify("Stok güncellendi"); setOpenName(null); }}
+        onAdd={v => { addStock(open, v); notify("Stoğa eklendi"); setOpenName(null); }}
+        onRemove={() => { db().ref("stock/" + stockKey(open.name)).remove().catch(fail); notify("Stok kaydı silindi"); setOpenName(null); }} />}
+    </main>
+  );
+}
+
+function StockSheet({ product, qty, orders, onClose, onSet, onAdd, onRemove }) {
+  const [mode, setMode] = useState(qty === null ? "set" : "add");
+  const [text, setText] = useState("");
+  const v = parseNum(text);
+  const ok = v !== null && (mode === "set" || v > 0);
+  const last = useMemo(() => {
+    const rows = [];
+    orders.forEach(o => { if (o.status === "approved") o.items.forEach(it => { if (it.name === product.name) rows.push({ id: o.id, store: o.store, date: o.approvedDate || o.date, qty: it.qty }); }); });
+    return rows.sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 5);
+  }, [orders, product]);
+  return (
+    <Sheet title={product.name} onClose={onClose}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+        <Num size={64} color={qty < 0 ? T.red : T.text}>{qty === null ? "–" : fmtNum(qty)}</Num>
+        <span style={{ fontSize: 18, color: T.soft }}>{qty === null ? "stok girilmedi" : product.unit}</span>
+      </div>
+      <form onSubmit={e => { e.preventDefault(); if (ok) (mode === "add" ? onAdd : onSet)(v); }} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <Segmented label="İşlem" value={mode} onChange={m => { setMode(m); setText(""); }} options={[["add", "Mal girişi"], ["set", "Stoğu düzelt"]]} />
+        <Field label={mode === "add" ? `Gelen miktar (${product.unit})` : `Depodaki miktar (${product.unit})`} inputMode="decimal" autoComplete="off" value={text}
+          onChange={e => setText(e.target.value.replace(/[^\d.,]/g, "").slice(0, 7))} inputStyle={{ fontFamily: HEAD, fontWeight: 800, fontSize: 24 }} />
+        <Button type="submit" disabled={!ok}>{mode === "add" ? (ok ? `Ekle, yeni stok ${fmtNum((qty || 0) + v)}` : "Ekle") : "Kaydet"}</Button>
+      </form>
+      {last.length > 0 && (
+        <div>
+          <H2 size={21}>Son çıkışlar</H2>
+          <div style={{ marginTop: 4 }}>
+            {last.map((r, i) => {
+              const s = STORES.find(x => x.id === r.store);
+              return (
+                <div key={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "11px 0", borderTop: i ? `1px solid ${T.line}` : 0 }}>
+                  <span><span style={{ display: "block", fontSize: 16, fontWeight: 600 }}>{s ? s.title : r.store}</span><Small>{fmtDate(r.date)}</Small></span>
+                  <Num size={22}>{fmtNum(r.qty)}</Num>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {qty !== null && <ConfirmButton ask="Silmek için tekrar dokun" onConfirm={onRemove}>Stok kaydını sil</ConfirmButton>}
+    </Sheet>
+  );
+}
+
+// ─── ÜRÜNLER ───
+function DepoProducts({ products, categories, customProducts, hiddenProducts, notify }) {
+  const [view, setView] = useState("active");
+  const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState(null);
+  const isBase = name => BASE_PRODUCTS.some(p => p.name === name);
+  const save = (path, list, text) => db().ref(path).set(list).then(() => notify(text), () => notify("Kaydedilemedi. Tekrar deneyin.", "error"));
+  const remove = name => {
+    setRemoving(null);
+    if (isBase(name)) return save("hiddenProducts", [...hiddenProducts, name], "Ürün kaldırıldı");
+    db().ref("stock/" + stockKey(name)).remove().catch(() => {});
+    return save("customProducts", customProducts.filter(p => p.name !== name), "Ürün silindi");
+  };
+  const restore = name => save("hiddenProducts", hiddenProducts.filter(n => n !== name), "Ürün geri eklendi");
+  const list = view === "active" ? products : view === "custom" ? customProducts : BASE_PRODUCTS.filter(p => hiddenProducts.includes(p.name));
+  return (
+    <main>
+      <div style={{ padding: "0 20px" }}>
+        <Title right={<SmallButton onClick={() => setAdding(true)}>Ürün ekle</SmallButton>}>Ürünler</Title>
+        <div style={{ marginTop: 12 }}><Segmented label="Ürün süzgeci" value={view} onChange={setView} options={[["active", "Aktif", products.length], ["custom", "Eklenen", customProducts.length], ["hidden", "Kaldırılan", hiddenProducts.length]]} /></div>
+      </div>
+      <ProductBrowser key={view} products={list} categories={categories} empty={view === "custom" ? "Eklenen ürün yok." : "Kaldırılan ürün yok."} renderRow={p => (
+        <Row name={p.name} sub={p.unit}>
+          {view === "hidden" ? <SmallButton kind="quiet" onClick={() => restore(p.name)}>Geri al</SmallButton>
+            : <IconButton name="trash" label={`${p.name} kaldır`} color={T.muted} onClick={() => setRemoving(p.name)} />}
+        </Row>
+      )} />
+      {adding && <AddProduct {...{ products, categories, customProducts, hiddenProducts, save, notify }} onClose={() => setAdding(false)} />}
+      {removing && (
+        <Sheet title={removing} onClose={() => setRemoving(null)}>
+          <p style={{ fontSize: 17, lineHeight: 1.45, color: T.soft }}>{isBase(removing) ? "Ürün mağaza listesinden kaldırılır. Kaldırılan bölümünden geri alınabilir." : "Ürün ve stok kaydı kalıcı olarak silinir."}</p>
+          <Button kind="danger" onClick={() => remove(removing)}>{isBase(removing) ? "Ürünü kaldır" : "Ürünü sil"}</Button>
+          <Button kind="quiet" onClick={() => setRemoving(null)}>Vazgeç</Button>
+        </Sheet>
+      )}
+    </main>
+  );
+}
+function AddProduct({ products, categories, customProducts, hiddenProducts, save, onClose }) {
+  const [name, setName] = useState("");
+  const [unit, setUnit] = useState("adet");
+  const [category, setCategory] = useState(categories[0]);
+  const [error, setError] = useState("");
+  const submit = e => {
+    e.preventDefault();
+    const n = name.trim().toLocaleUpperCase("tr");
+    if (!n) return setError("Ürün adını yazın.");
+    if (products.some(p => p.name === n)) return setError("Bu ürün listede var.");
+    if (hiddenProducts.includes(n)) save("hiddenProducts", hiddenProducts.filter(x => x !== n), "Ürün geri eklendi");
+    else save("customProducts", [...customProducts, { name: n, unit, category, emoji: (CAT_NAMES.find(c => c.name === category) || {}).emoji || "" }], "Ürün eklendi");
+    onClose();
+  };
+  return (
+    <Sheet title="Ürün ekle" onClose={onClose}>
+      <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <Field label="Ürün adı" value={name} autoComplete="off" onChange={e => { setName(e.target.value); setError(""); }} />
+        <Select label="Kategori" value={category} onChange={e => setCategory(e.target.value)} options={categories.map(c => [c, catLabel(c)])} />
+        <Select label="Birim" value={unit} onChange={e => setUnit(e.target.value)} options={UNIT_OPTIONS.map(u => [u, u])} />
+        {error && <Message>{error}</Message>}
+        <Button type="submit">Ürün ekle</Button>
+      </form>
+    </Sheet>
+  );
+}
+
+// ─── AYARLAR ───
+function DepoSettings({ orders, users, notify }) {
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [editing, setEditing] = useState(null);
+  const range = days => { if (days < 0) { setFrom(""); setTo(""); return; } const n = new Date(), f = new Date(); f.setDate(f.getDate() - days); setFrom(localDay(f)); setTo(localDay(n)); };
+  const isRange = days => { if (days < 0) return !from && !to; const n = new Date(), f = new Date(); f.setDate(f.getDate() - days); return from === localDay(f) && to === localDay(n); };
+
+  const exportCSV = () => {
+    const a = from ? new Date(from + "T00:00:00") : null, b = to ? new Date(to + "T23:59:59") : null;
+    const list = orders.filter(o => { const d = new Date(o.approvedDate || o.date); return o.status === "approved" && !(a && d < a) && !(b && d > b); });
+    if (!list.length) { notify("Bu tarihlerde onaylanan talep yok.", "error"); return; }
+    let csv = "\uFEFFTalep Tarihi;Magaza;Urun Adi;Birim;Miktar;Durum\n";
+    list.forEach(o => {
+      const d = new Date(o.approvedDate || o.date);
+      const day = '="' + ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "." + d.getFullYear() + '"';
+      const add = (it, s) => { csv += [day, o.storeName, it.name, it.unit, fmtNum(it.qty), s].join(";") + "\n"; };
+      o.items.forEach(it => add(it, "Onaylandi"));
+      (o.removedItems || []).forEach(it => add(it, "Stokta Yok"));
+    });
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "talep_rapor" + (from ? "_" + from : "") + (to ? "_" + to : "") + (!from && !to ? "_" + localDay(new Date()).slice(0, 7) : "") + ".csv";
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notify(list.length + " talep aktarıldı");
+  };
+  const reset = () => db().ref().update({ orders: null, alerts: null }).then(() => notify("Talepler silindi"), () => notify("Silinemedi. Tekrar deneyin.", "error"));
+
+  return (
+    <main style={{ padding: "0 20px", display: "flex", flexDirection: "column", gap: 16 }}>
+      <Title>Ayarlar</Title>
+      <Panel>
+        <H2>Excel'e aktar</H2>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          {[["Bugün", 0], ["Son 7 gün", 7], ["Son 30 gün", 30], ["Tümü", -1]].map(([l, d]) => <Chip key={l} on={isRange(d)} onClick={() => range(d)}>{l}</Chip>)}
+        </div>
+        <div style={{ display: "flex", gap: 10 }}>
+          <Field label="Başlangıç" type="date" value={from} onChange={e => setFrom(e.target.value)} inputStyle={{ padding: "0 10px", fontSize: 16 }} />
+          <Field label="Bitiş" type="date" value={to} onChange={e => setTo(e.target.value)} inputStyle={{ padding: "0 10px", fontSize: 16 }} />
+        </div>
+        <Button onClick={exportCSV}>Excel'e aktar</Button>
+      </Panel>
+      <Panel style={{ gap: 6 }}>
+        <H2>Giriş bilgileri</H2>
+        <div>
+          {[...STORES, { id: "depo", title: "Depo" }].map((s, i) => (
+            <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 66, borderTop: i ? `1px solid ${T.line}` : 0 }}>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: "block", fontSize: 17, fontWeight: 600 }}>{s.title}</span>
+                <Small style={{ overflowWrap: "anywhere" }}>{users[s.id] ? `${users[s.id].user} / ${users[s.id].pass}` : "Tanımlı değil"}</Small>
+              </span>
+              <SmallButton kind="quiet" onClick={() => setEditing(s)}>Değiştir</SmallButton>
+            </div>
+          ))}
+        </div>
+      </Panel>
+      <Panel style={{ gap: 8 }}>
+        <H2>Talepleri sıfırla</H2>
+        <Small>Tüm talepler ve bildirimler kalıcı olarak silinir. Stok ve ürün listesi korunur.</Small>
+        <ConfirmButton ask="Kalıcı olarak silmek için tekrar dokun" onConfirm={reset} style={{ textAlign: "left" }}>Tüm talepleri sil</ConfirmButton>
+      </Panel>
+      <Credit />
+      {editing && <EditUser target={editing} current={users[editing.id] || { user: "", pass: "" }} notify={notify} onClose={() => setEditing(null)} />}
+    </main>
+  );
+}
+function EditUser({ target, current, notify, onClose }) {
+  const [user, setUser] = useState(current.user);
+  const [pass, setPass] = useState(current.pass);
+  const ok = user.trim() && pass.trim();
+  const submit = e => {
+    e.preventDefault();
+    if (!ok) return;
+    db().ref("users/" + target.id).set({ user: user.trim(), pass: pass.trim() }).then(() => notify("Giriş bilgileri güncellendi"), () => notify("Kaydedilemedi. Tekrar deneyin.", "error"));
+    onClose();
+  };
+  return (
+    <Sheet title={target.title + " giriş bilgileri"} onClose={onClose}>
+      <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <Field label="Kullanıcı adı" autoCapitalize="off" autoComplete="off" value={user} onChange={e => setUser(e.target.value)} />
+        <Field label="Şifre" autoCapitalize="off" autoComplete="off" value={pass} onChange={e => setPass(e.target.value)} />
+        <Button type="submit" disabled={!ok}>Kaydet</Button>
+      </form>
+    </Sheet>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
 </script>
 </body>
 </html>
