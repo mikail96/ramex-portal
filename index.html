@@ -184,6 +184,7 @@ const PATHS = {
   close: "M6 6l12 12M18 6L6 18", plus: "M12 5v14M5 12h14", minus: "M5 12h14", check: "M5 12.500l4.500 4.500L19 7.500",
   down: "M5 9l7 7 7-7", grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
   trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5",
+  edit: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
   eye: "M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z",
   eyeOff: "M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM4 4l16 16",
 };
@@ -440,6 +441,7 @@ function App() {
   const [orders, setOrders] = useState([]);
   const [customProducts, setCustomProducts] = useState([]);
   const [hiddenProducts, setHiddenProducts] = useState([]);
+  const [productEdits, setProductEdits] = useState({}); // hazır listedeki ürünlerin değiştirilen bilgileri
   const [users, setUsers] = useState(null); // yüklenene kadar null
   const [alerts, setAlerts] = useState([]);
   const [stock, setStock] = useState({});
@@ -452,6 +454,7 @@ function App() {
       listen("orders", v => setOrders(v ? Object.values(v).map(o => ({ ...o, items: o.items || [] })) : [])),
       listen("customProducts", v => setCustomProducts(v ? Object.values(v) : [])),
       listen("hiddenProducts", v => setHiddenProducts(v ? Object.values(v) : [])),
+      listen("productEdits", v => setProductEdits(v || {})),
       listen("users", v => { setUsers({ ...DEFAULT_USERS, ...v }); }),
       listen("alerts", v => setAlerts(v ? Object.values(v).sort((a, b) => b.time - a.time) : [])),
       listen("stock", v => setStock(v || {})),
@@ -468,7 +471,11 @@ function App() {
     alerts.forEach(a => { if (a.time && a.time < cutoff) db().ref("alerts/" + a.id).remove(); });
   }, [alerts]);
 
-  const products = useMemo(() => [...BASE_PRODUCTS.filter(p => !hiddenProducts.includes(p.name)), ...customProducts], [customProducts, hiddenProducts]);
+  // id: ürünün ilk adı. Hazır ürünlerde değişmez, kaldırma ve düzenleme kayıtları buna bağlıdır.
+  const [products, hidden] = useMemo(() => {
+    const base = BASE_PRODUCTS.map(p => ({ ...p, id: p.name, base: true, ...productEdits[stockKey(p.name)] }));
+    return [[...base.filter(p => !hiddenProducts.includes(p.id)), ...customProducts.map(p => ({ ...p, id: p.name }))], base.filter(p => hiddenProducts.includes(p.id))];
+  }, [customProducts, hiddenProducts, productEdits]);
   const categories = useMemo(() => [...new Set([...CAT_NAMES.map(c => c.name), ...customProducts.map(p => p.category)])], [customProducts]);
   const target = session && (session.role === "depo" ? "depo" : session.store.id);
   const myAlerts = useMemo(() => alerts.filter(a => a.target === target), [alerts, target]);
@@ -485,7 +492,7 @@ function App() {
       {toast}
       {!session ? <Login users={users} onLogin={login} offline={offline} />
         : session.role === "store" ? <StoreApp {...shared} store={session.store} offline={offline} />
-        : <DepoApp {...shared} stock={stock} users={users} customProducts={customProducts} hiddenProducts={hiddenProducts} offline={offline} />}
+        : <DepoApp {...shared} stock={stock} users={users} customProducts={customProducts} hiddenProducts={hiddenProducts} hidden={hidden} offline={offline} />}
     </>
   );
 }
@@ -745,18 +752,42 @@ function StoreApp({ store, orders, products, categories, notify, myAlerts, logou
 }
 
 // ─── DEPO ───
-function DepoApp({ orders, products, categories, stock, users, customProducts, hiddenProducts, notify, myAlerts, logout, offline }) {
+function DepoApp({ orders, products, categories, stock, users, customProducts, hiddenProducts, hidden, notify, myAlerts, logout, offline }) {
   const [tab, setTab] = useState("orders");
   const [visit, setVisit] = useState(0);
   const go = t => { setTab(t); setVisit(v => v + 1); window.scrollTo(0, 0); };
   const pending = useMemo(() => newestFirst(orders.filter(o => o.status === "pending")).reverse(), [orders]);
+  const [editing, setEditing] = useState(null);
+
+  // Ad veya birim değişince stok kaydı ve bekleyen talepler de aynı anda güncellenir
+  const saveProduct = (p, next) => {
+    const update = {}, renamed = next.name !== p.name;
+    const value = { name: next.name, unit: next.unit, category: next.category, emoji: (CAT_NAMES.find(c => c.name === next.category) || {}).emoji || "" };
+    const aka = [...new Set([...(p.aka || []), p.name])].filter(n => n !== next.name);
+    if (renamed) value.aka = aka; else if (p.aka) value.aka = p.aka;
+    if (p.base) update["productEdits/" + stockKey(p.id)] = value;
+    else update.customProducts = customProducts.map(c => (c.name === p.name ? value : c));
+    const s = stock[stockKey(p.name)];
+    if (renamed && s) { update["stock/" + stockKey(p.name)] = null; update["stock/" + stockKey(next.name)] = { ...s, name: next.name }; }
+    pending.forEach(o => o.items.forEach((it, i) => {
+      if (it.name !== p.name) return;
+      update[`orders/${o.id}/items/${i}/name`] = next.name; update[`orders/${o.id}/items/${i}/unit`] = next.unit; update[`orders/${o.id}/items/${i}/category`] = next.category;
+    }));
+    return db().ref().update(update).then(() => notify("Ürün güncellendi"), () => notify("Kaydedilemedi. Tekrar deneyin.", "error"));
+  };
+  const removeProduct = p => {
+    const update = p.base ? { hiddenProducts: [...hiddenProducts, p.id] } : { customProducts: customProducts.filter(c => c.name !== p.name), ["stock/" + stockKey(p.name)]: null };
+    return db().ref().update(update).then(() => notify(p.base ? "Ürün kaldırıldı" : "Ürün silindi"), () => notify("Kaydedilemedi. Tekrar deneyin.", "error"));
+  };
   return (
     <Shell sub="Depo" myAlerts={myAlerts} logout={logout} offline={offline}
       nav={<Nav label="Depo menüsü" value={tab} onChange={go} items={[["orders", "Talepler", "clip", pending.length], ["stock", "Stok", "box"], ["products", "Ürünler", "list"], ["settings", "Ayarlar", "gear"]]} />}>
       {tab === "orders" && <DepoOrders key={visit} orders={orders} pending={pending} stock={stock} notify={notify} />}
-      {tab === "stock" && <DepoStock key={visit} products={products} categories={categories} stock={stock} orders={orders} notify={notify} />}
-      {tab === "products" && <DepoProducts key={visit} {...{ products, categories, customProducts, hiddenProducts, notify }} />}
+      {tab === "stock" && <DepoStock key={visit} products={products} categories={categories} stock={stock} orders={orders} notify={notify} onEdit={setEditing} />}
+      {tab === "products" && <DepoProducts key={visit} {...{ products, categories, customProducts, hiddenProducts, hidden, notify }} onEdit={setEditing} />}
       {tab === "settings" && <DepoSettings key={visit} orders={orders} users={users} notify={notify} />}
+      {editing && <ProductForm title="Ürünü düzenle" product={editing} taken={[...products, ...hidden]} categories={categories} hasStock={!!stock[stockKey(editing.name)]} button="Kaydet"
+        onSave={v => { saveProduct(editing, v); setEditing(null); }} onRemove={() => { removeProduct(editing); setEditing(null); }} onClose={() => setEditing(null)} />}
     </Shell>
   );
 }
@@ -860,7 +891,8 @@ function PendingCard({ order, stock, startOpen, onApprove, onReject }) {
 }
 
 // ─── STOK ───
-function DepoStock({ products, categories, stock, orders, notify }) {
+function DepoStock({ products, categories, stock, orders, notify, onEdit }) {
+  const [report, setReport] = useState(false);
   const [filter, setFilter] = useState("all");
   const [openName, setOpenName] = useState(null);
   const qtyOf = p => { const s = stock[stockKey(p.name)]; return s ? s.qty || 0 : null; };
@@ -877,8 +909,9 @@ function DepoStock({ products, categories, stock, orders, notify }) {
   return (
     <main>
       <div style={{ padding: "0 20px" }}>
-        <Title right={<Small>{products.length - missing.length} / {products.length} ürün girildi</Small>}>Stok</Title>
-        <div style={{ marginTop: 12 }}><Segmented label="Stok süzgeci" value={filter} onChange={choose} options={[["all", "Tümü"], ["out", "Tükenen", out.length], ["missing", "Girilmeyen", missing.length]]} /></div>
+        <Title right={<SmallButton onClick={() => setReport(true)}>Rapor al</SmallButton>}>Stok</Title>
+        <Small>{products.length} ürünün {products.length - missing.length} tanesinde stok girildi</Small>
+        <div style={{ marginTop: 14 }}><Segmented label="Stok süzgeci" value={filter} onChange={choose} options={[["all", "Tümü"], ["out", "Tükenen", out.length], ["missing", "Girilmeyen", missing.length]]} /></div>
       </div>
       <ProductBrowser products={list} categories={categories} empty={filter === "out" ? "Tükenen ürün yok." : "Tüm ürünlerin stoğu girildi."} renderRow={p => {
         const q = qtyOf(p);
@@ -892,19 +925,21 @@ function DepoStock({ products, categories, stock, orders, notify }) {
       {open && <StockSheet product={open} qty={qtyOf(open)} orders={orders} onClose={() => setOpenName(null)}
         onSet={v => { setStockQty(open, v); notify("Stok güncellendi"); setOpenName(null); }}
         onAdd={v => { addStock(open, v); notify("Stoğa eklendi"); setOpenName(null); }}
-        onRemove={() => { db().ref("stock/" + stockKey(open.name)).remove().catch(fail); notify("Stok kaydı silindi"); setOpenName(null); }} />}
+        onRemove={() => { db().ref("stock/" + stockKey(open.name)).remove().catch(fail); notify("Stok kaydı silindi"); setOpenName(null); }}
+        onEdit={() => { setOpenName(null); onEdit(open); }} />}
+      {report && <ReportSheet rows={products.map(p => ({ ...p, qty: qtyOf(p) }))} notify={notify} onClose={() => setReport(false)} />}
     </main>
   );
 }
 
-function StockSheet({ product, qty, orders, onClose, onSet, onAdd, onRemove }) {
+function StockSheet({ product, qty, orders, onClose, onSet, onAdd, onRemove, onEdit }) {
   const [mode, setMode] = useState(qty === null ? "set" : "add");
   const [text, setText] = useState("");
   const v = parseNum(text);
   const ok = v !== null && (mode === "set" || v > 0);
   const last = useMemo(() => {
-    const rows = [];
-    orders.forEach(o => { if (o.status === "approved") o.items.forEach(it => { if (it.name === product.name) rows.push({ id: o.id, store: o.store, date: o.approvedDate || o.date, qty: it.qty }); }); });
+    const rows = [], names = [product.name, ...(product.aka || [])];
+    orders.forEach(o => { if (o.status === "approved") o.items.forEach(it => { if (names.includes(it.name)) rows.push({ id: o.id, store: o.store, date: o.approvedDate || o.date, qty: it.qty }); }); });
     return rows.sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 5);
   }, [orders, product]);
   return (
@@ -935,72 +970,179 @@ function StockSheet({ product, qty, orders, onClose, onSet, onAdd, onRemove }) {
           </div>
         </div>
       )}
+      <Button kind="quiet" onClick={onEdit}>Ürünü düzenle</Button>
       {qty !== null && <ConfirmButton ask="Silmek için tekrar dokun" onConfirm={onRemove}>Stok kaydını sil</ConfirmButton>}
     </Sheet>
   );
 }
 
+// ─── STOK RAPORU ───
+// Telefonda paylaşım menüsünü açar, bilgisayarda indirir
+async function deliver(blob, name) {
+  const file = new File([blob], name, { type: blob.type });
+  if (window.matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return true; }
+    catch (e) { if (e.name === "AbortError") return false; }
+  }
+  const url = URL.createObjectURL(blob), link = document.createElement("a");
+  link.href = url; link.download = name;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  return true;
+}
+const stockState = q => (q === null ? "Girilmedi" : q < 0 ? "Eksi stok" : q === 0 ? "Tükendi" : "");
+
+function stockCSV(rows) {
+  const safe = t => '"' + String(t).replace(/"/g, '""') + '"';
+  return new Blob(["\uFEFFKategori;Ürün;Birim;Stok;Durum\n" + rows.map(p => [safe(catLabel(p.category)), safe(p.name), p.unit, p.qty === null ? "" : fmtNum(p.qty), stockState(p.qty)].join(";")).join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+}
+
+// Sayfalar tuvale çizilip PDF'e konur, böylece Türkçe harfler her cihazda doğru çıkar
+async function stockPDF(rows, title) {
+  const W = 1240, H = 1754, M = 80, GAP = 56, COL = (W - 2 * M - GAP) / 2, ROW = 36, HEADH = 62;
+  const f = (weight, size, fam) => `${weight} ${size}px ${fam || BODY}`;
+  try { await Promise.all([f(400, 22), f(600, 22), f(800, 40, HEAD)].map(x => document.fonts.load(x, "ığüşöçİ"))); } catch (e) {}
+  const pages = [], stamp = new Date().toLocaleString("tr-TR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  let ctx, col, y, top;
+  const text = (t, x, yy, font, color, align) => { ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.fillText(t, x, yy); };
+  const fit = (t, font, max) => { ctx.font = font; if (ctx.measureText(t).width <= max) return t; while (t && ctx.measureText(t + "…").width > max) t = t.slice(0, -1); return t + "…"; };
+  const newPage = () => {
+    const c = document.createElement("canvas"); c.width = W; c.height = H; pages.push(c);
+    ctx = c.getContext("2d"); ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, W, H);
+    if (pages.length === 1) {
+      text("Stok raporu", M, 128, f(800, 58, HEAD), "#120904");
+      text("Ramex&Mersaş", W - M, 112, f(800, 32, HEAD), "#EC671A", "right");
+      text(stamp, W - M, 146, f(400, 22), "#5C4F45", "right");
+      text(`${title}, ${rows.length} ürün`, M, 172, f(400, 24), "#5C4F45");
+      top = 226;
+    } else top = 90;
+    col = 0; y = top;
+  };
+  const need = h => { if (y + h <= H - 100) return; if (col === 0) { col = 1; y = top; } else newPage(); };
+  const x = () => M + col * (COL + GAP);
+  const heading = (c, more) => {
+    text(fit(catLabel(c) + (more ? " (devam)" : ""), f(800, 27, HEAD), COL), x(), y + 32, f(800, 27, HEAD), "#120904");
+    ctx.fillStyle = "#EC671A"; ctx.fillRect(x(), y + 44, COL, 3); y += HEADH;
+  };
+  newPage();
+  groupByCategory(rows).forEach(([c, items]) => {
+    need(HEADH + ROW * Math.min(2, items.length)); heading(c);
+    items.forEach(p => {
+      const before = pages.length * 2 + col; need(ROW); if (pages.length * 2 + col !== before) heading(c, true);
+      const q = p.qty, amount = q === null ? "girilmedi" : `${fmtNum(q)} ${p.unit}`, warn = q !== null && q <= 0;
+      ctx.font = f(600, 21); const w = ctx.measureText(amount).width;
+      text(fit(p.name, f(400, 21), COL - w - 24), x(), y + 24, f(400, 21), "#211A15");
+      text(amount, x() + COL, y + 24, f(q === null ? 400 : 600, 21), warn ? "#B3261E" : q === null ? "#8A7D72" : "#120904", "right");
+      ctx.fillStyle = "#E6DED6"; ctx.fillRect(x(), y + ROW - 2, COL, 1); y += ROW;
+    });
+    y += 22;
+  });
+  pages.forEach((c, i) => { ctx = c.getContext("2d"); text(`${i + 1} / ${pages.length}`, W / 2, H - 46, f(400, 20), "#8A7D72", "center"); });
+
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = d => { const b = typeof d === "string" ? enc.encode(d) : d; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n`); body.forEach(push); push("\nendobj\n"); };
+  push("%PDF-1.4\n");
+  obj(1, ["<< /Type /Catalog /Pages 2 0 R >>"]);
+  obj(2, [`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((c, i) => `${3 + i * 3} 0 R`).join(" ")}] >>`]);
+  for (let i = 0; i < pages.length; i++) {
+    const n = 3 + i * 3, jpg = new Uint8Array(await (await new Promise(r => pages[i].toBlob(r, "image/jpeg", 0.9))).arrayBuffer()), draw = "q 595 0 0 842 0 0 cm /I Do Q";
+    obj(n, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /I ${n + 1} 0 R >> >> /Contents ${n + 2} 0 R >>`]);
+    obj(n + 1, [`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, "\nendstream"]);
+    obj(n + 2, [`<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`]);
+  }
+  const start = len, count = 3 + pages.length * 3;
+  push(`xref\n0 ${count}\n0000000000 65535 f \n` + offs.slice(1).map(o => String(o).padStart(10, "0") + " 00000 n \n").join("") + `trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF`);
+  return new Blob(parts, { type: "application/pdf" });
+}
+
+function ReportSheet({ rows, notify, onClose }) {
+  const [scope, setScope] = useState("entered");
+  const [busy, setBusy] = useState(false);
+  const scopes = [["entered", "Stoğu girilenler", rows.filter(p => p.qty !== null)], ["out", "Tükenenler", rows.filter(p => p.qty !== null && p.qty <= 0)], ["all", "Tüm ürünler", rows]];
+  const [, title, list] = scopes.find(s => s[0] === scope);
+  const run = async kind => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const blob = kind === "pdf" ? await stockPDF(list, title) : stockCSV(list);
+      if (await deliver(blob, `stok_raporu_${localDay(new Date())}.${kind}`)) { notify("Stok raporu hazır"); onClose(); return; }
+    } catch (e) { console.error(e); notify("Rapor hazırlanamadı. Tekrar deneyin.", "error"); }
+    setBusy(false);
+  };
+  return (
+    <Sheet title="Stok raporu" onClose={onClose}>
+      <div role="radiogroup" aria-label="Rapora girecek ürünler">
+        {scopes.map(([id, l, items], i) => (
+          <button key={id} type="button" role="radio" aria-checked={scope === id} onClick={() => setScope(id)}
+            style={{ width: "100%", minHeight: 56, border: 0, borderTop: i ? `1px solid ${T.line}` : 0, background: "transparent", color: T.text, display: "flex", alignItems: "center", gap: 12, fontFamily: BODY, fontSize: 17, fontWeight: 600, textAlign: "left", padding: 0, cursor: "pointer" }}>
+            <span style={{ width: 24, height: 24, flex: "none", boxSizing: "border-box", borderRadius: 12, border: scope === id ? `7px solid ${T.orange}` : `2px solid ${T.border}` }} />
+            <span style={{ flex: 1 }}>{l}</span><Small>{items.length} ürün</Small>
+          </button>
+        ))}
+      </div>
+      <Button disabled={busy || !list.length} onClick={() => run("pdf")}>{busy ? "Hazırlanıyor..." : "PDF al"}</Button>
+      <Button kind="quiet" disabled={busy || !list.length} onClick={() => run("csv")}>Excel al</Button>
+    </Sheet>
+  );
+}
+
 // ─── ÜRÜNLER ───
-function DepoProducts({ products, categories, customProducts, hiddenProducts, notify }) {
+function DepoProducts({ products, categories, customProducts, hiddenProducts, hidden, notify, onEdit }) {
   const [view, setView] = useState("active");
   const [adding, setAdding] = useState(false);
-  const [removing, setRemoving] = useState(null);
-  const isBase = name => BASE_PRODUCTS.some(p => p.name === name);
   const save = (path, list, text) => db().ref(path).set(list).then(() => notify(text), () => notify("Kaydedilemedi. Tekrar deneyin.", "error"));
-  const remove = name => {
-    setRemoving(null);
-    if (isBase(name)) return save("hiddenProducts", [...hiddenProducts, name], "Ürün kaldırıldı");
-    db().ref("stock/" + stockKey(name)).remove().catch(() => {});
-    return save("customProducts", customProducts.filter(p => p.name !== name), "Ürün silindi");
+  const restore = p => save("hiddenProducts", hiddenProducts.filter(n => n !== p.id), "Ürün geri eklendi");
+  const add = v => {
+    const old = hidden.find(p => p.name === v.name);
+    if (old) restore(old);
+    else save("customProducts", [...customProducts, { ...v, emoji: (CAT_NAMES.find(c => c.name === v.category) || {}).emoji || "" }], "Ürün eklendi");
+    setAdding(false);
   };
-  const restore = name => save("hiddenProducts", hiddenProducts.filter(n => n !== name), "Ürün geri eklendi");
-  const list = view === "active" ? products : view === "custom" ? customProducts : BASE_PRODUCTS.filter(p => hiddenProducts.includes(p.name));
+  const list = view === "active" ? products : view === "custom" ? products.filter(p => !p.base) : hidden;
   return (
     <main>
       <div style={{ padding: "0 20px" }}>
         <Title right={<SmallButton onClick={() => setAdding(true)}>Ürün ekle</SmallButton>}>Ürünler</Title>
-        <div style={{ marginTop: 12 }}><Segmented label="Ürün süzgeci" value={view} onChange={setView} options={[["active", "Aktif", products.length], ["custom", "Eklenen", customProducts.length], ["hidden", "Kaldırılan", hiddenProducts.length]]} /></div>
+        <div style={{ marginTop: 12 }}><Segmented label="Ürün süzgeci" value={view} onChange={setView} options={[["active", "Aktif", products.length], ["custom", "Eklenen", customProducts.length], ["hidden", "Kaldırılan", hidden.length]]} /></div>
       </div>
       <ProductBrowser key={view} products={list} categories={categories} empty={view === "custom" ? "Eklenen ürün yok." : "Kaldırılan ürün yok."} renderRow={p => (
-        <Row name={p.name} sub={p.unit}>
-          {view === "hidden" ? <SmallButton kind="quiet" onClick={() => restore(p.name)}>Geri al</SmallButton>
-            : <IconButton name="trash" label={`${p.name} kaldır`} color={T.muted} onClick={() => setRemoving(p.name)} />}
+        <Row name={p.name} sub={p.unit} onClick={view === "hidden" ? undefined : () => onEdit(p)}>
+          {view === "hidden" ? <SmallButton kind="quiet" onClick={() => restore(p)}>Geri al</SmallButton>
+            : <IconButton name="edit" label={`${p.name} düzenle`} color={T.muted} onClick={() => onEdit(p)} />}
         </Row>
       )} />
-      {adding && <AddProduct {...{ products, categories, customProducts, hiddenProducts, save, notify }} onClose={() => setAdding(false)} />}
-      {removing && (
-        <Sheet title={removing} onClose={() => setRemoving(null)}>
-          <p style={{ fontSize: 17, lineHeight: 1.45, color: T.soft }}>{isBase(removing) ? "Ürün mağaza listesinden kaldırılır. Kaldırılan bölümünden geri alınabilir." : "Ürün ve stok kaydı kalıcı olarak silinir."}</p>
-          <Button kind="danger" onClick={() => remove(removing)}>{isBase(removing) ? "Ürünü kaldır" : "Ürünü sil"}</Button>
-          <Button kind="quiet" onClick={() => setRemoving(null)}>Vazgeç</Button>
-        </Sheet>
-      )}
+      {adding && <ProductForm title="Ürün ekle" button="Ürün ekle" taken={products} categories={categories} onSave={add} onClose={() => setAdding(false)} />}
     </main>
   );
 }
-function AddProduct({ products, categories, customProducts, hiddenProducts, save, onClose }) {
-  const [name, setName] = useState("");
-  const [unit, setUnit] = useState("adet");
-  const [category, setCategory] = useState(categories[0]);
+
+// Ekleme ve düzenleme aynı formu kullanır
+function ProductForm({ title, button, product, taken, categories, hasStock, onSave, onRemove, onClose }) {
+  const [name, setName] = useState(product ? product.name : "");
+  const [unit, setUnit] = useState(product ? product.unit : "adet");
+  const [category, setCategory] = useState(product ? product.category : categories[0]);
   const [error, setError] = useState("");
   const submit = e => {
     e.preventDefault();
-    const n = name.trim().toLocaleUpperCase("tr");
+    const n = product && name.trim() === product.name ? product.name : name.trim().replace(/\s+/g, " ").toLocaleUpperCase("tr");
     if (!n) return setError("Ürün adını yazın.");
-    if (products.some(p => p.name === n)) return setError("Bu ürün listede var.");
-    if (hiddenProducts.includes(n)) save("hiddenProducts", hiddenProducts.filter(x => x !== n), "Ürün geri eklendi");
-    else save("customProducts", [...customProducts, { name: n, unit, category, emoji: (CAT_NAMES.find(c => c.name === category) || {}).emoji || "" }], "Ürün eklendi");
-    onClose();
+    if (taken.some(p => p.name === n && !(product && p.id === product.id && p.base === product.base))) return setError("Bu adda başka bir ürün var.");
+    if (product && n === product.name && unit === product.unit && category === product.category) return onClose();
+    onSave({ name: n, unit, category });
   };
+  const units = UNIT_OPTIONS.includes(unit) ? UNIT_OPTIONS : [unit, ...UNIT_OPTIONS];
   return (
-    <Sheet title="Ürün ekle" onClose={onClose}>
+    <Sheet title={title} onClose={onClose}>
       <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <Field label="Ürün adı" value={name} autoComplete="off" onChange={e => { setName(e.target.value); setError(""); }} />
         <Select label="Kategori" value={category} onChange={e => setCategory(e.target.value)} options={categories.map(c => [c, catLabel(c)])} />
-        <Select label="Birim" value={unit} onChange={e => setUnit(e.target.value)} options={UNIT_OPTIONS.map(u => [u, u])} />
+        <Select label="Birim" value={unit} onChange={e => setUnit(e.target.value)} options={units.map(u => [u, u])} />
+        {hasStock && unit !== product.unit && <Message tone="warn">Birim değişince stok miktarı aynı kalır. Gerekirse stoğu da düzeltin.</Message>}
         {error && <Message>{error}</Message>}
-        <Button type="submit">Ürün ekle</Button>
+        <Button type="submit">{button}</Button>
       </form>
+      {onRemove && <ConfirmButton ask={product.base ? "Kaldırmak için tekrar dokun" : "Stok kaydıyla birlikte silmek için tekrar dokun"} onConfirm={onRemove}>{product.base ? "Ürünü listeden kaldır" : "Ürünü sil"}</ConfirmButton>}
     </Sheet>
   );
 }

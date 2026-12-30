@@ -14,6 +14,7 @@
     },
     "customProducts": { ".read": true, ".write": true },
     "hiddenProducts": { ".read": true, ".write": true },
+    "productEdits":   { ".read": true, ".write": true },
     "users":          { ".read": true, ".write": true },
     "alerts":         { ".read": true, ".write": true },
     "fcmTokens":      { ".read": true, ".write": true }
