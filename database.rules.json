@@ -1,8 +1,20 @@
 {
   "rules": {
-    "orders":         { ".read": true, ".write": true },
+    "orders": {
+      ".read": true, ".write": true,
+      "$id": {
+        "decisionId": { ".validate": "data.exists() ? newData.val() === data.val() : data.parent().child('status').val() === 'pending'" }
+      }
+    },
+    "stock": {
+      ".read": true, ".write": true,
+      "$key": {
+        "qty": { ".validate": "newData.isNumber()" }
+      }
+    },
     "customProducts": { ".read": true, ".write": true },
     "hiddenProducts": { ".read": true, ".write": true },
+    "productEdits":   { ".read": true, ".write": true },
     "users":          { ".read": true, ".write": true },
     "alerts":         { ".read": true, ".write": true },
     "fcmTokens":      { ".read": true, ".write": true }
